@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Делегируй — AI-агенты для бизнеса</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070f;--amber:#c8780a;--gold:#e8a020;--bright:#f5c842;
+  --white:#fff;--dim:rgba(255,255,255,.72);--border:rgba(200,120,10,.45);
+  --bstrong:rgba(200,120,10,.75);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'Segoe UI',Arial,sans-serif;overflow-x:hidden;line-height:1.6}
+
+/* every slide is full-viewport */
+.slide{position:relative;min-height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* SVG fills container */
+.bg{position:absolute;inset:0;width:100%;height:100%}
+
+/* overlay helpers */
+.ov-l{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,12,.92) 48%,rgba(5,5,12,.1) 100%)}
+.ov-full{position:absolute;inset:0;background:rgba(5,5,12,.55)}
+.ov-dark{position:absolute;inset:0;background:rgba(5,5,12,.7)}
+
+/* content above overlay */
+.cnt{position:relative;z-index:2;flex:1;display:flex;flex-direction:column}
+
+/* TYPOGRAPHY */
+.label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:14px}
+.big{font-size:clamp(42px,7vw,90px);font-weight:900;letter-spacing:-3px;line-height:1;color:var(--white)}
+.med{font-size:clamp(26px,3.5vw,42px);font-weight:800;line-height:1.15;letter-spacing:-1px}
+.body{font-size:15px;color:var(--dim);line-height:1.75}
+.body strong{color:var(--white)}
+
+/* amber box (slides 5,6,7) */
+.abox{
+  border:1.5px solid var(--bstrong);border-radius:14px;
+  padding:28px 32px;background:rgba(5,5,12,.78);backdrop-filter:blur(6px);
+  position:relative;
+}
+.abox::before{content:'';position:absolute;top:0;left:16px;right:16px;height:1.5px;background:linear-gradient(90deg,transparent,var(--amber),transparent)}
+
+/* pill tags */
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{border:1.5px solid var(--bstrong);border-radius:100px;padding:7px 22px;font-size:13px;font-weight:600;color:var(--white);background:rgba(200,120,10,.1)}
+
+/* CTA button */
+.btn{
+  display:inline-flex;align-items:center;gap:12px;
+  background:linear-gradient(135deg,var(--amber),var(--gold));
+  color:#07070f;font-weight:800;font-size:16px;padding:18px 44px;
+  border-radius:10px;text-decoration:none;
+  animation:pulse 2.8s ease-in-out infinite;
+  transition:transform .2s,box-shadow .2s;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 16px 50px rgba(200,120,10,.45)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,120,10,.5)}50%{box-shadow:0 0 0 18px rgba(200,120,10,0)}}
+
+/* reveal on scroll */
+.rev{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.rev.on{opacity:1;transform:none}
+
+/* ═══ SLIDE 1 HERO GRID ═══ */
+.s1-grid{display:grid;grid-template-rows:1fr 1fr;min-height:100vh}
+.s1-top{display:grid;grid-template-columns:1fr 1fr;min-height:50vh;overflow:hidden}
+.s1-bot{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)}
+.s1-panel{position:relative;overflow:hidden;min-height:45vh}
+.s1-panel svg{position:absolute;inset:0;width:100%;height:100%}
+.s1-text{padding:52px 56px;display:flex;flex-direction:column;justify-content:center;background:rgba(5,5,12,.95)}
+.s1-robot{position:relative;overflow:hidden;background:#060610;border-right:1px solid var(--border)}
+.s1-robot svg{position:absolute;inset:0;width:100%;height:100%}
+.hero-author{display:flex;align-items:center;gap:12px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);margin-top:auto}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#07070f;flex-shrink:0}
+.aname{font-size:14px;font-weight:700}
+.ahandle{font-size:12px;color:var(--gold)}
+
+/* ═══ SLIDE 2 ═══ */
+.s2-inner{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.s2-left{padding:80px 60px;display:flex;flex-direction:column;justify-content:center;background:rgba(5,5,12,.88);border-right:1px solid var(--border)}
+.s2-right{position:relative;overflow:hidden}
+.s2-right svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ═══ SLIDE 3 ═══ */
+.s3-head{padding:56px 60px 40px;background:rgba(5,5,12,.9)}
+.s3-rows{flex:1}
+.s3-row{display:grid;grid-template-columns:45% 1fr;min-height:220px;border-top:1px solid var(--border)}
+.s3-img{position:relative;overflow:hidden}
+.s3-img svg{position:absolute;inset:0;width:100%;height:100%}
+.s3-txt{padding:36px 48px 36px 40px;display:flex;flex-direction:column;justify-content:center;background:rgba(5,5,12,.88)}
+.s3-num{font-size:11px;letter-spacing:3px;color:var(--amber);font-weight:700;text-transform:uppercase;margin-bottom:10px}
+
+/* ═══ SLIDE 4 ═══ */
+.s4-cnt{padding:56px 60px;display:flex;flex-direction:column;gap:40px;min-height:100vh;justify-content:center}
+
+/* ═══ SLIDE 5 ═══ */
+.s5-inner{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.s5-left{padding:60px;display:flex;flex-direction:column;gap:24px;justify-content:center}
+.s5-right{position:relative;overflow:hidden}
+.s5-right svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ═══ SLIDE 6 ═══ */
+.s6-cnt{display:flex;align-items:flex-end;min-height:100vh;padding:60px}
+
+/* ═══ SLIDE 7 CTA ═══ */
+.s7-cnt{display:flex;align-items:center;min-height:100vh;padding:60px}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:768px){
+  .s1-top,.s1-bot,.s2-inner,.s3-row,.s5-inner{grid-template-columns:1fr}
+  .s1-robot,.s2-right,.s5-right{display:none}
+  .s1-text,.s2-left,.s3-txt,.s4-cnt,.s5-left,.s6-cnt,.s7-cnt{padding:36px 24px}
+  .s3-row{grid-template-columns:1fr;min-height:auto}
+  .s3-img{min-height:200px}
+  .big{letter-spacing:-2px}
+  .s6-cnt,.s7-cnt{align-items:flex-end}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 1 — ГЕРОЙ: ДРОН + ЗДАНИЕ + РОБОТ + ДЕЛЕГИРУЙ
+═══════════════════════════════════════════ -->
+<section class="slide" style="min-height:100vh">
+  <div class="s1-grid">
+
+    <!-- TOP ROW -->
+    <div class="s1-top">
+
+      <!-- Дрон над городом на закате -->
+      <div class="s1-panel">
+        <svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#060612"/>
+              <stop offset="55%" stop-color="#1a0e04"/>
+              <stop offset="100%" stop-color="#3a1e06"/>
+            </linearGradient>
+            <radialGradient id="sun1" cx="60%" cy="70%" r="35%">
+              <stop offset="0%" stop-color="rgba(240,140,20,0.55)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <filter id="blur1"><feGaussianBlur stdDeviation="2"/></filter>
+          </defs>
+          <rect width="700" height="380" fill="url(#sky1)"/>
+          <rect width="700" height="380" fill="url(#sun1)"/>
+          <!-- city silhouette -->
+          <rect x="0" y="240" width="700" height="140" fill="#080810"/>
+          <rect x="0" y="200" width="40" height="180" fill="#0d0d1a"/>
+          <rect x="45" y="170" width="55" height="210" fill="#0a0a16"/>
+          <rect x="108" y="140" width="70" height="240" fill="#0d0d1e"/>
+          <rect x="185" y="175" width="45" height="205" fill="#090914"/>
+          <rect x="238" y="110" width="80" height="270" fill="#0c0c1c"/>
+          <rect x="326" y="160" width="55" height="220" fill="#0a0a18"/>
+          <rect x="390" y="130" width="65" height="250" fill="#0d0d1e"/>
+          <rect x="463" y="180" width="50" height="200" fill="#090914"/>
+          <rect x="522" y="145" width="75" height="235" fill="#0b0b1a"/>
+          <rect x="606" y="170" width="94" height="210" fill="#0c0c1c"/>
+          <!-- building windows amber -->
+          <rect x="120" y="158" width="10" height="6" rx="1" fill="rgba(240,160,20,.8)"/>
+          <rect x="138" y="158" width="10" height="6" rx="1" fill="rgba(240,160,20,.5)"/>
+          <rect x="120" y="172" width="10" height="6" rx="1" fill="rgba(240,160,20,.7)"/>
+          <rect x="250" y="128" width="12" height="7" rx="1" fill="rgba(240,160,20,.9)"/>
+          <rect x="270" y="128" width="12" height="7" rx="1" fill="rgba(240,160,20,.5)"/>
+          <rect x="250" y="144" width="12" height="7" rx="1" fill="rgba(240,160,20,.6)"/>
+          <rect x="400" y="148" width="11" height="6" rx="1" fill="rgba(240,160,20,.8)"/>
+          <rect x="420" y="148" width="11" height="6" rx="1" fill="rgba(240,160,20,.4)"/>
+          <rect x="535" y="162" width="12" height="7" rx="1" fill="rgba(240,160,20,.75)"/>
+          <rect x="555" y="162" width="12" height="7" rx="1" fill="rgba(240,160,20,.55)"/>
+          <!-- Drone -->
+          <g transform="translate(350,80)">
+            <animateTransform attributeName="transform" type="translate" values="350,80;350,68;350,80" dur="4s" repeatCount="indefinite"/>
+            <!-- body -->
+            <rect x="-22" y="-5" width="44" height="10" rx="4" fill="#c8780a"/>
+            <rect x="-5" y="-18" width="10" height="36" rx="3" fill="#c8780a"/>
+            <!-- propellers -->
+            <ellipse cx="-28" cy="-10" rx="18" ry="4" fill="none" stroke="rgba(200,120,10,.45)" stroke-width="2">
+              <animateTransform attributeName="transform" type="rotate" from="0 -28 -10" to="360 -28 -10" dur="0.25s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse cx="28" cy="-10" rx="18" ry="4" fill="none" stroke="rgba(200,120,10,.45)" stroke-width="2">
+              <animateTransform attributeName="transform" type="rotate" from="0 28 -10" to="-360 28 -10" dur="0.25s" repeatCount="indefinite"/>
+            </ellipse>
+            <!-- light beam -->
+            <circle cx="0" cy="6" r="4" fill="#f5c842">
+              <animate attributeName="opacity" values="1;.4;1" dur="1.5s" repeatCount="indefinite"/>
+            </circle>
+          </g>
+          <!-- amber glow under drone -->
+          <ellipse cx="350" cy="100" rx="50" ry="8" fill="rgba(200,120,10,.2)" filter="url(#blur1)"/>
+          <!-- Road light trails -->
+          <line x1="0" y1="340" x2="700" y2="280" stroke="rgba(240,160,20,.15)" stroke-width="2"/>
+          <line x1="0" y1="355" x2="700" y2="295" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <!-- Стеклянное здание внутри -->
+      <div class="s1-panel">
+        <svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bldg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0a0a18"/>
+              <stop offset="100%" stop-color="#0e0e1c"/>
+            </linearGradient>
+            <linearGradient id="gline" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="transparent"/>
+              <stop offset="40%" stop-color="rgba(240,160,20,.7)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </linearGradient>
+          </defs>
+          <rect width="700" height="380" fill="url(#bldg)"/>
+          <!-- Ceiling grid perspective -->
+          <line x1="350" y1="0" x2="0" y2="380" stroke="rgba(200,120,10,.12)" stroke-width="1"/>
+          <line x1="350" y1="0" x2="140" y2="380" stroke="rgba(200,120,10,.10)" stroke-width="1"/>
+          <line x1="350" y1="0" x2="280" y2="380" stroke="rgba(200,120,10,.08)" stroke-width="1"/>
+          <line x1="350" y1="0" x2="420" y2="380" stroke="rgba(200,120,10,.08)" stroke-width="1"/>
+          <line x1="350" y1="0" x2="560" y2="380" stroke="rgba(200,120,10,.10)" stroke-width="1"/>
+          <line x1="350" y1="0" x2="700" y2="380" stroke="rgba(200,120,10,.12)" stroke-width="1"/>
+          <!-- horizontal lines (floors) -->
+          <line x1="0" y1="70" x2="700" y2="70" stroke="rgba(200,120,10,.12)" stroke-width="1"/>
+          <line x1="0" y1="150" x2="700" y2="150" stroke="rgba(200,120,10,.10)" stroke-width="1"/>
+          <line x1="0" y1="230" x2="700" y2="230" stroke="rgba(200,120,10,.10)" stroke-width="1"/>
+          <line x1="0" y1="310" x2="700" y2="310" stroke="rgba(200,120,10,.12)" stroke-width="1"/>
+          <!-- Glowing ceiling strips -->
+          <rect x="0" y="68" width="700" height="3" fill="url(#gline)">
+            <animate attributeName="opacity" values="0.6;1;0.6" dur="3s" repeatCount="indefinite"/>
+          </rect>
+          <rect x="0" y="148" width="700" height="2" fill="url(#gline)">
+            <animate attributeName="opacity" values="1;0.5;1" dur="4s" repeatCount="indefinite"/>
+          </rect>
+          <rect x="0" y="228" width="700" height="2" fill="url(#gline)">
+            <animate attributeName="opacity" values="0.7;1;0.7" dur="2.5s" repeatCount="indefinite"/>
+          </rect>
+          <!-- column verticals -->
+          <rect x="100" y="0" width="4" height="380" fill="rgba(200,120,10,.15)"/>
+          <rect x="300" y="0" width="4" height="380" fill="rgba(200,120,10,.10)"/>
+          <rect x="500" y="0" width="4" height="380" fill="rgba(200,120,10,.12)"/>
+          <rect x="630" y="0" width="4" height="380" fill="rgba(200,120,10,.08)"/>
+          <!-- glow spots -->
+          <circle cx="350" cy="0" r="120" fill="rgba(200,120,10,.08)"/>
+          <circle cx="100" cy="70" r="20" fill="rgba(240,160,20,.2)"/>
+          <circle cx="300" cy="150" r="15" fill="rgba(240,160,20,.15)"/>
+          <circle cx="500" cy="70" r="20" fill="rgba(240,160,20,.2)"/>
+        </svg>
+      </div>
+
+    </div><!-- /s1-top -->
+
+    <!-- BOTTOM ROW -->
+    <div class="s1-bot">
+
+      <!-- AI робот (wireframe человек пишет) -->
+      <div class="s1-robot">
+        <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="rg" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="rgba(200,120,10,.25)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <filter id="gf"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect width="600" height="400" fill="#060610"/>
+          <rect width="600" height="400" fill="url(#rg)"/>
+          <!-- desk surface -->
+          <ellipse cx="300" cy="340" rx="260" ry="30" fill="rgba(200,120,10,.08)" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <!-- circuit lines on desk -->
+          <line x1="100" y1="330" x2="250" y2="330" stroke="rgba(200,120,10,.3)" stroke-width="1"/>
+          <line x1="250" y1="330" x2="250" y2="310" stroke="rgba(200,120,10,.3)" stroke-width="1"/>
+          <line x1="350" y1="330" x2="500" y2="330" stroke="rgba(200,120,10,.25)" stroke-width="1"/>
+          <circle cx="250" cy="310" r="3" fill="rgba(200,120,10,.6)"/>
+          <circle cx="350" cy="330" r="3" fill="rgba(200,120,10,.6)"/>
+          <!-- Particle figure — head -->
+          <circle cx="300" cy="80" r="38" fill="none" stroke="rgba(200,120,10,.25)" stroke-width="1" stroke-dasharray="4 6"/>
+          <!-- head dots -->
+          <circle cx="300" cy="80" r="2" fill="rgba(200,120,10,.6)"/>
+          <circle cx="280" cy="68" r="1.5" fill="rgba(200,120,10,.5)"/>
+          <circle cx="320" cy="68" r="1.5" fill="rgba(200,120,10,.5)"/>
+          <circle cx="290" cy="90" r="1.5" fill="rgba(200,120,10,.4)"/>
+          <circle cx="310" cy="90" r="1.5" fill="rgba(200,120,10,.4)"/>
+          <circle cx="265" cy="80" r="1.5" fill="rgba(200,120,10,.3)"/>
+          <circle cx="335" cy="80" r="1.5" fill="rgba(200,120,10,.3)"/>
+          <!-- neck -->
+          <line x1="300" y1="118" x2="300" y2="145" stroke="rgba(200,120,10,.4)" stroke-width="2"/>
+          <!-- torso outline -->
+          <path d="M210,145 L390,145 L380,280 L220,280 Z" fill="none" stroke="rgba(200,120,10,.22)" stroke-width="1" stroke-dasharray="5 7"/>
+          <!-- torso mesh lines -->
+          <line x1="230" y1="180" x2="370" y2="180" stroke="rgba(200,120,10,.18)" stroke-width="1"/>
+          <line x1="225" y1="215" x2="375" y2="215" stroke="rgba(200,120,10,.15)" stroke-width="1"/>
+          <line x1="222" y1="250" x2="378" y2="250" stroke="rgba(200,120,10,.12)" stroke-width="1"/>
+          <line x1="260" y1="145" x2="250" y2="280" stroke="rgba(200,120,10,.15)" stroke-width="1"/>
+          <line x1="300" y1="145" x2="300" y2="280" stroke="rgba(200,120,10,.12)" stroke-width="1"/>
+          <line x1="340" y1="145" x2="350" y2="280" stroke="rgba(200,120,10,.15)" stroke-width="1"/>
+          <!-- Left arm (raised, writing) -->
+          <path d="M210,165 Q150,200 130,280 Q125,310 160,325" fill="none" stroke="rgba(200,120,10,.4)" stroke-width="2"/>
+          <!-- arm dots -->
+          <circle cx="210" cy="165" r="3" fill="rgba(200,120,10,.7)"/>
+          <circle cx="165" cy="225" r="2.5" fill="rgba(200,120,10,.55)"/>
+          <circle cx="130" cy="280" r="2.5" fill="rgba(200,120,10,.55)"/>
+          <circle cx="160" cy="325" r="3" fill="rgba(200,120,10,.7)"/>
+          <!-- Hand writing (fingers) -->
+          <path d="M160,325 L145,318 M160,325 L152,315 M160,325 L160,313 M160,325 L168,314" stroke="rgba(200,120,10,.5)" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- pen tip glow -->
+          <circle cx="145" cy="316" r="4" fill="rgba(245,200,66,.8)" filter="url(#gf)">
+            <animate attributeName="opacity" values="1;.4;1" dur="1.2s" repeatCount="indefinite"/>
+          </circle>
+          <!-- Right arm (down, support) -->
+          <path d="M390,165 Q440,200 450,270 L440,310" fill="none" stroke="rgba(200,120,10,.3)" stroke-width="2"/>
+          <!-- scattered particle dots -->
+          <circle cx="180" cy="120" r="1.5" fill="rgba(200,120,10,.4)"/>
+          <circle cx="420" cy="100" r="1.5" fill="rgba(200,120,10,.3)"/>
+          <circle cx="150" cy="200" r="1" fill="rgba(200,120,10,.35)"/>
+          <circle cx="460" cy="180" r="1" fill="rgba(200,120,10,.3)"/>
+          <circle cx="200" cy="280" r="1.5" fill="rgba(200,120,10,.4)"/>
+          <circle cx="410" cy="260" r="1.5" fill="rgba(200,120,10,.35)"/>
+          <circle cx="100" cy="300" r="1" fill="rgba(200,120,10,.25)"/>
+          <circle cx="500" cy="300" r="1" fill="rgba(200,120,10,.25)"/>
+          <!-- writing trace -->
+          <path d="M80,328 Q130,322 160,325 Q200,330 230,328" stroke="rgba(245,200,66,.35)" stroke-width="1.5" fill="none">
+            <animate attributeName="stroke-dashoffset" values="200;0" dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="stroke-dasharray" values="0 200;200 0" dur="2s" repeatCount="indefinite"/>
+          </path>
+          <!-- glow aura around figure -->
+          <ellipse cx="300" cy="200" rx="140" ry="150" fill="none" stroke="rgba(200,120,10,.08)" stroke-width="40"/>
+        </svg>
+      </div>
+
+      <!-- Текст ДЕЛЕГИРУЙ -->
+      <div class="s1-text">
+        <div class="label">Персональные AI-сотрудники</div>
+        <div class="big" style="margin-bottom:18px">Делегируй<span style="color:var(--bright)">.</span></div>
+        <p class="body" style="margin-bottom:28px">Для компаний, где важна<br><strong>скорость, продажи и качество коммуникаций</strong></p>
+        <a href="#s7" class="btn" style="align-self:flex-start;margin-bottom:28px;font-size:14px;padding:14px 32px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Хочу AI-агента
+        </a>
+        <div class="hero-author">
+          <div class="avatar">ЛВ</div>
+          <div>
+            <div class="aname">Лариса Воробей</div>
+            <div class="ahandle">@vorobei3165 · +79257812880</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /s1-bot -->
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 2 — СЕКУНДА ПРОМЕДЛЕНИЯ / НОЧНОЙ ГОРОД
+═══════════════════════════════════════════ -->
+<section class="slide" id="s2">
+  <div class="s2-inner cnt">
+
+    <!-- LEFT TEXT -->
+    <div class="s2-left rev">
+      <div class="label">Почему это критично</div>
+      <h2 class="med" style="margin-bottom:28px">Секунда промедления&nbsp;—<br><span style="color:var(--bright)">потерянный клиент</span></h2>
+      <p class="body" style="margin-bottom:24px">
+        Пока менеджеры и администраторы борются с рутиной<br>— клиенты уходят к тем, <strong>кто отвечает первым</strong>
+      </p>
+      <p class="body">
+        Я создаю AI-сотрудников, которые берут на себя<br><strong>коммуникацию, вовлечение и часть продаж.</strong>
+      </p>
+    </div>
+
+    <!-- RIGHT: ночной город со стриками -->
+    <div class="s2-right">
+      <svg viewBox="0 0 700 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#04040e"/>
+            <stop offset="100%" stop-color="#120e06"/>
+          </linearGradient>
+          <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="50%" stop-color="rgba(240,160,30,.9)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+          <linearGradient id="trailW" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="50%" stop-color="rgba(255,255,255,.7)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+          <filter id="glo2"><feGaussianBlur stdDeviation="4"/></filter>
+        </defs>
+        <rect width="700" height="800" fill="url(#sky2)"/>
+        <!-- Building silhouettes -->
+        <rect x="0" y="300" width="80" height="500" fill="#0c0c1e"/>
+        <rect x="88" y="250" width="100" height="550" fill="#0a0a1a"/>
+        <rect x="196" y="200" width="120" height="600" fill="#0e0e20"/>
+        <rect x="324" y="280" width="90" height="520" fill="#0b0b1c"/>
+        <rect x="422" y="220" width="130" height="580" fill="#0d0d1e"/>
+        <rect x="560" y="270" width="140" height="530" fill="#0c0c1c"/>
+        <!-- windows -->
+        <rect x="100" y="270" width="10" height="6" rx="1" fill="rgba(240,160,20,.7)"/>
+        <rect x="118" y="270" width="10" height="6" rx="1" fill="rgba(240,160,20,.4)"/>
+        <rect x="210" y="220" width="12" height="7" rx="1" fill="rgba(240,160,20,.8)"/>
+        <rect x="228" y="220" width="12" height="7" rx="1" fill="rgba(240,160,20,.5)"/>
+        <rect x="246" y="220" width="12" height="7" rx="1" fill="rgba(240,160,20,.6)"/>
+        <rect x="438" y="245" width="12" height="7" rx="1" fill="rgba(240,160,20,.75)"/>
+        <rect x="458" y="245" width="12" height="7" rx="1" fill="rgba(240,160,20,.4)"/>
+        <rect x="570" y="290" width="12" height="7" rx="1" fill="rgba(240,160,20,.8)"/>
+        <!-- Building reflections -->
+        <rect x="0" y="500" width="700" height="300" fill="rgba(0,0,0,.4)"/>
+        <!-- Road -->
+        <rect x="0" y="480" width="700" height="320" fill="#070710"/>
+        <!-- Road center line -->
+        <line x1="350" y1="480" x2="350" y2="800" stroke="rgba(255,255,200,.12)" stroke-width="2" stroke-dasharray="20 15"/>
+        <!-- LIGHT TRAILS (diagonal, long exposure) -->
+        <!-- amber trails (coming) -->
+        <g opacity="0.85">
+          <rect x="-300" y="530" width="600" height="4" rx="2" fill="url(#trail)" transform="rotate(-8 350 530)">
+            <animateTransform attributeName="transform" type="translate" values="-700,0;700,0" dur="2.5s" repeatCount="indefinite" additive="sum"/>
+          </rect>
+          <rect x="-300" y="555" width="480" height="3" rx="2" fill="url(#trail)" transform="rotate(-8 350 555)">
+            <animateTransform attributeName="transform" type="translate" values="-700,0;700,0" dur="3.2s" repeatCount="indefinite" additive="sum"/>
+          </rect>
+          <rect x="-300" y="580" width="700" height="5" rx="2" fill="url(#trail)" transform="rotate(-8 350 580)">
+            <animateTransform attributeName="transform" type="translate" values="-700,0;700,0" dur="2.8s" repeatCount="indefinite" additive="sum"/>
+          </rect>
+          <!-- white trails (going) -->
+          <rect x="0" y="610" width="500" height="3" rx="2" fill="url(#trailW)" transform="rotate(-8 350 610)">
+            <animateTransform attributeName="transform" type="translate" values="700,0;-700,0" dur="2.2s" repeatCount="indefinite" additive="sum"/>
+          </rect>
+          <rect x="0" y="640" width="400" height="2" rx="1" fill="url(#trailW)" transform="rotate(-8 350 640)">
+            <animateTransform attributeName="transform" type="translate" values="700,0;-700,0" dur="3s" repeatCount="indefinite" additive="sum"/>
+          </rect>
+        </g>
+        <!-- ground glow -->
+        <ellipse cx="350" cy="500" rx="300" ry="30" fill="rgba(200,120,10,.12)" filter="url(#glo2)"/>
+        <!-- City reflection in wet road -->
+        <rect x="0" y="500" width="700" height="300" fill="rgba(200,120,10,.03)"/>
+        <line x1="100" y1="510" x2="100" y2="800" stroke="rgba(240,160,20,.08)" stroke-width="2"/>
+        <line x1="200" y1="510" x2="200" y2="800" stroke="rgba(240,160,20,.06)" stroke-width="2"/>
+        <line x1="400" y1="510" x2="400" y2="800" stroke="rgba(240,160,20,.08)" stroke-width="2"/>
+        <line x1="580" y1="510" x2="580" y2="800" stroke="rgba(240,160,20,.06)" stroke-width="2"/>
+      </svg>
+      <div class="ov-l" style="background:linear-gradient(90deg,rgba(5,5,12,.55) 0%,transparent 60%)"></div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 3 — ПОЧЕМУ ЭТО ВАЖНО (3 строки с картинками)
+═══════════════════════════════════════════ -->
+<section class="slide" id="s3" style="min-height:auto">
+  <div class="s3-head rev">
+    <div class="label">3 причины</div>
+    <h2 class="med">Почему это <span style="color:var(--bright)">действительно важно?</span></h2>
+  </div>
+  <div class="s3-rows">
+
+    <!-- Row 1: ПЕСОЧНЫЕ ЧАСЫ -->
+    <div class="s3-row">
+      <div class="s3-img">
+        <svg viewBox="0 0 500 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="hg1" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="rgba(200,120,10,.3)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <filter id="gpart"><feGaussianBlur stdDeviation="1.5"/></filter>
+          </defs>
+          <rect width="500" height="320" fill="#060610"/>
+          <rect width="500" height="320" fill="url(#hg1)"/>
+          <!-- Hourglass shape -->
+          <g transform="translate(250,160)">
+            <!-- top glass -->
+            <path d="M-80,-130 L80,-130 L20,-10 L-20,-10 Z" fill="rgba(200,120,10,.08)" stroke="rgba(200,120,10,.5)" stroke-width="2"/>
+            <!-- bottom glass -->
+            <path d="M-20,10 L20,10 L80,130 L-80,130 Z" fill="rgba(200,120,10,.06)" stroke="rgba(200,120,10,.4)" stroke-width="2"/>
+            <!-- top cap, bottom cap -->
+            <rect x="-88" y="-142" width="176" height="14" rx="4" fill="none" stroke="rgba(200,120,10,.6)" stroke-width="2"/>
+            <rect x="-88" y="128" width="176" height="14" rx="4" fill="none" stroke="rgba(200,120,10,.5)" stroke-width="2"/>
+            <!-- sand in top (diminishing) -->
+            <ellipse cx="0" cy="-60" rx="50" ry="16" fill="rgba(200,120,10,.35)"/>
+            <!-- falling sand particles -->
+            <circle cx="2" cy="-8" r="2" fill="rgba(240,160,20,.9)"><animate attributeName="cy" values="-8;8;-8" dur="1s" repeatCount="indefinite"/></circle>
+            <circle cx="-1" cy="-8" r="1.5" fill="rgba(240,160,20,.7)"><animate attributeName="cy" values="-8;6;-8" dur="1.2s" repeatCount="indefinite"/></circle>
+            <circle cx="1.5" cy="-8" r="1.5" fill="rgba(240,160,20,.8)"><animate attributeName="cy" values="-8;7;-8" dur="0.9s" repeatCount="indefinite"/></circle>
+            <!-- sand pile at bottom -->
+            <ellipse cx="0" cy="90" rx="55" ry="22" fill="rgba(200,120,10,.3)"/>
+            <!-- sand particles scattered bottom -->
+            <circle cx="-30" cy="100" r="2" fill="rgba(240,160,20,.6)"/>
+            <circle cx="20" cy="105" r="1.5" fill="rgba(240,160,20,.5)"/>
+            <circle cx="-10" cy="112" r="2" fill="rgba(240,160,20,.55)"/>
+            <circle cx="35" cy="98" r="1.5" fill="rgba(240,160,20,.5)"/>
+            <!-- glowing neck -->
+            <circle cx="0" cy="0" r="6" fill="rgba(245,200,66,.5)" filter="url(#gpart)"/>
+            <!-- glowing particles floating -->
+            <circle cx="-55" cy="-80" r="2" fill="rgba(200,120,10,.5)"><animate attributeName="opacity" values="1;.2;1" dur="2.5s" repeatCount="indefinite"/></circle>
+            <circle cx="60" cy="-60" r="1.5" fill="rgba(200,120,10,.4)"><animate attributeName="opacity" values=".3;1;.3" dur="3s" repeatCount="indefinite"/></circle>
+            <circle cx="-65" cy="50" r="1.5" fill="rgba(200,120,10,.4)"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>
+            <circle cx="70" cy="80" r="2" fill="rgba(200,120,10,.5)"><animate attributeName="opacity" values=".4;1;.4" dur="2.8s" repeatCount="indefinite"/></circle>
+          </g>
+          <!-- particle trails -->
+          <circle cx="120" cy="80" r="1.5" fill="rgba(200,120,10,.35)"/>
+          <circle cx="390" cy="60" r="1" fill="rgba(200,120,10,.3)"/>
+          <circle cx="80" cy="200" r="2" fill="rgba(200,120,10,.3)"/>
+          <circle cx="430" cy="230" r="1.5" fill="rgba(200,120,10,.35)"/>
+        </svg>
+        <div class="ov-l" style="background:linear-gradient(90deg,transparent 60%,rgba(5,5,12,.7))"></div>
+      </div>
+      <div class="s3-txt rev">
+        <div class="s3-num">01</div>
+        <div class="med" style="font-size:clamp(20px,2.5vw,28px);margin-bottom:12px">Время — наш главный актив</div>
+        <p class="body">Каждый день сотрудники тонут в рутинных мелочах, а вы упускаете клиентов и выручку.</p>
+      </div>
+    </div>
+
+    <!-- Row 2: РУКА РОБОТА ПИШЕТ -->
+    <div class="s3-row">
+      <div class="s3-img">
+        <svg viewBox="0 0 500 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="hg2" cx="35%" cy="60%" r="55%">
+              <stop offset="0%" stop-color="rgba(200,120,10,.28)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <rect width="500" height="320" fill="#060610"/>
+          <rect width="500" height="320" fill="url(#hg2)"/>
+          <!-- Surface/desk with circuit lines -->
+          <ellipse cx="250" cy="280" rx="230" ry="25" fill="rgba(200,120,10,.1)" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <line x1="50" y1="272" x2="200" y2="272" stroke="rgba(200,120,10,.3)" stroke-width="1"/>
+          <line x1="200" y1="272" x2="200" y2="255" stroke="rgba(200,120,10,.3)" stroke-width="1"/>
+          <line x1="200" y1="255" x2="340" y2="255" stroke="rgba(200,120,10,.25)" stroke-width="1"/>
+          <line x1="340" y1="255" x2="340" y2="270" stroke="rgba(200,120,10,.25)" stroke-width="1"/>
+          <line x1="340" y1="270" x2="460" y2="270" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <circle cx="200" cy="255" r="3" fill="rgba(200,120,10,.6)"/>
+          <circle cx="340" cy="255" r="3" fill="rgba(200,120,10,.5)"/>
+          <!-- Wireframe arm coming from upper right -->
+          <!-- forearm -->
+          <path d="M420,30 Q380,100 300,180 Q250,230 200,265" fill="none" stroke="rgba(200,120,10,.5)" stroke-width="3"/>
+          <!-- arm mesh lines -->
+          <path d="M400,50 Q360,110 285,185" fill="none" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <path d="M440,50 Q400,110 315,175" fill="none" stroke="rgba(200,120,10,.15)" stroke-width="1"/>
+          <!-- cross segments on arm -->
+          <line x1="400" y1="50" x2="420" y2="30" stroke="rgba(200,120,10,.3)" stroke-width="1"/>
+          <line x1="360" y1="110" x2="380" y2="100" stroke="rgba(200,120,10,.3)" stroke-width="1"/>
+          <line x1="310" y1="170" x2="300" y2="180" stroke="rgba(200,120,10,.3)" stroke-width="1"/>
+          <!-- hand / fingers -->
+          <path d="M200,265 L180,258 M200,265 L190,254 M200,265 L200,252 M200,265 L210,253 M200,265 L218,260" stroke="rgba(200,120,10,.6)" stroke-width="2" stroke-linecap="round"/>
+          <!-- pen glow -->
+          <circle cx="178" cy="256" r="5" fill="rgba(245,200,66,.8)">
+            <animate attributeName="r" values="5;7;5" dur="1.2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.8;0.4;0.8" dur="1.2s" repeatCount="indefinite"/>
+          </circle>
+          <!-- writing trace line -->
+          <path d="M100,268 Q140,264 178,266" stroke="rgba(245,200,66,.6)" stroke-width="2" fill="none" stroke-dasharray="60" stroke-dashoffset="60">
+            <animate attributeName="stroke-dashoffset" values="60;0;60" dur="2s" repeatCount="indefinite"/>
+          </path>
+          <!-- arm node dots -->
+          <circle cx="420" cy="30" r="4" fill="rgba(200,120,10,.7)"/>
+          <circle cx="380" cy="90" r="3.5" fill="rgba(200,120,10,.6)"/>
+          <circle cx="320" cy="160" r="3.5" fill="rgba(200,120,10,.6)"/>
+          <circle cx="250" cy="220" r="3" fill="rgba(200,120,10,.55)"/>
+          <circle cx="200" cy="265" r="4" fill="rgba(200,120,10,.7)"/>
+          <!-- word on surface -->
+          <text x="90" y="285" font-size="14" fill="rgba(200,120,10,.3)" font-family="monospace">автоматизация</text>
+        </svg>
+        <div class="ov-l" style="background:linear-gradient(90deg,transparent 60%,rgba(5,5,12,.7))"></div>
+      </div>
+      <div class="s3-txt rev">
+        <div class="s3-num">02</div>
+        <div class="med" style="font-size:clamp(20px,2.5vw,28px);margin-bottom:12px">Цифровой сотрудник берёт процессы на себя</div>
+        <p class="body">Коммуникацию, запись, сопровождение клиентов, <strong>продажи и администрирование.</strong></p>
+      </div>
+    </div>
+
+    <!-- Row 3: ШАХМАТЫ С РУКАМИ -->
+    <div class="s3-row">
+      <div class="s3-img">
+        <svg viewBox="0 0 500 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="hg3" cx="50%" cy="70%" r="55%">
+              <stop offset="0%" stop-color="rgba(200,120,10,.25)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <filter id="glo3"><feGaussianBlur stdDeviation="5"/></filter>
+          </defs>
+          <rect width="500" height="320" fill="#060610"/>
+          <rect width="500" height="320" fill="url(#hg3)"/>
+          <!-- chess board surface (perspective) -->
+          <path d="M80,280 L420,280 L480,200 L20,200 Z" fill="rgba(200,120,10,.05)" stroke="rgba(200,120,10,.15)" stroke-width="1"/>
+          <!-- board grid lines -->
+          <line x1="145" y1="200" x2="130" y2="280" stroke="rgba(200,120,10,.15)" stroke-width="1"/>
+          <line x1="210" y1="200" x2="205" y2="280" stroke="rgba(200,120,10,.12)" stroke-width="1"/>
+          <line x1="275" y1="200" x2="280" y2="280" stroke="rgba(200,120,10,.12)" stroke-width="1"/>
+          <line x1="340" y1="200" x2="355" y2="280" stroke="rgba(200,120,10,.15)" stroke-width="1"/>
+          <line x1="405" y1="200" x2="420" y2="280" stroke="rgba(200,120,10,.1)" stroke-width="1"/>
+          <line x1="20" y1="220" x2="480" y2="220" stroke="rgba(200,120,10,.1)" stroke-width="1"/>
+          <line x1="20" y1="240" x2="480" y2="240" stroke="rgba(200,120,10,.1)" stroke-width="1"/>
+          <line x1="20" y1="260" x2="480" y2="260" stroke="rgba(200,120,10,.1)" stroke-width="1"/>
+          <!-- chess pieces (simplified silhouettes) -->
+          <!-- King (center) -->
+          <g transform="translate(250,190)">
+            <rect x="-8" y="0" width="16" height="5" rx="2" fill="rgba(200,120,10,.6)"/>
+            <rect x="-6" y="-25" width="12" height="26" rx="3" fill="rgba(200,120,10,.5)"/>
+            <rect x="-10" y="-30" width="20" height="6" rx="3" fill="rgba(200,120,10,.55)"/>
+            <rect x="-3" y="-44" width="6" height="15" rx="2" fill="rgba(200,120,10,.6)"/>
+            <rect x="-7" y="-39" width="14" height="4" rx="2" fill="rgba(200,120,10,.5)"/>
+            <circle cx="0" cy="-48" r="3" fill="rgba(245,200,66,.7)">
+              <animate attributeName="opacity" values="1;.4;1" dur="2s" repeatCount="indefinite"/>
+            </circle>
+          </g>
+          <!-- Pawn left -->
+          <g transform="translate(170,200)">
+            <rect x="-6" y="0" width="12" height="4" rx="2" fill="rgba(200,120,10,.45)"/>
+            <rect x="-4" y="-18" width="8" height="19" rx="3" fill="rgba(200,120,10,.4)"/>
+            <rect x="-7" y="-22" width="14" height="5" rx="2" fill="rgba(200,120,10,.45)"/>
+            <circle cx="0" cy="-28" r="7" fill="none" stroke="rgba(200,120,10,.45)" stroke-width="2"/>
+          </g>
+          <!-- Pawn right -->
+          <g transform="translate(330,200)">
+            <rect x="-6" y="0" width="12" height="4" rx="2" fill="rgba(200,120,10,.45)"/>
+            <rect x="-4" y="-18" width="8" height="19" rx="3" fill="rgba(200,120,10,.4)"/>
+            <rect x="-7" y="-22" width="14" height="5" rx="2" fill="rgba(200,120,10,.45)"/>
+            <circle cx="0" cy="-28" r="7" fill="none" stroke="rgba(200,120,10,.45)" stroke-width="2"/>
+          </g>
+          <!-- Left wireframe hand reaching -->
+          <path d="M20,320 Q80,280 140,230 Q165,210 170,200" fill="none" stroke="rgba(200,120,10,.5)" stroke-width="2.5"/>
+          <path d="M170,200 L158,195 M170,200 L165,190 M170,200 L172,188 M170,200 L178,194" stroke="rgba(200,120,10,.55)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="170" cy="200" r="4" fill="rgba(200,120,10,.7)"/>
+          <circle cx="140" cy="230" r="3" fill="rgba(200,120,10,.55)"/>
+          <circle cx="80" cy="280" r="3" fill="rgba(200,120,10,.45)"/>
+          <!-- Right wireframe hand reaching -->
+          <path d="M480,320 Q420,280 360,230 Q335,210 330,200" fill="none" stroke="rgba(200,120,10,.45)" stroke-width="2.5"/>
+          <path d="M330,200 L342,195 M330,200 L335,190 M330,200 L328,188 M330,200 L322,194" stroke="rgba(200,120,10,.5)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="330" cy="200" r="4" fill="rgba(200,120,10,.65)"/>
+          <!-- amber glow on king from above -->
+          <ellipse cx="250" cy="160" rx="60" ry="40" fill="rgba(200,120,10,.15)" filter="url(#glo3)"/>
+          <!-- floating particles -->
+          <circle cx="200" cy="130" r="2" fill="rgba(200,120,10,.5)"><animate attributeName="cy" values="130;110;130" dur="3s" repeatCount="indefinite"/></circle>
+          <circle cx="300" cy="100" r="1.5" fill="rgba(200,120,10,.4)"><animate attributeName="cy" values="100;80;100" dur="4s" repeatCount="indefinite"/></circle>
+          <circle cx="150" cy="150" r="1.5" fill="rgba(200,120,10,.35)"><animate attributeName="cy" values="150;135;150" dur="2.5s" repeatCount="indefinite"/></circle>
+          <circle cx="370" cy="120" r="2" fill="rgba(200,120,10,.45)"><animate attributeName="cy" values="120;100;120" dur="3.5s" repeatCount="indefinite"/></circle>
+        </svg>
+        <div class="ov-l" style="background:linear-gradient(90deg,transparent 60%,rgba(5,5,12,.7))"></div>
+      </div>
+      <div class="s3-txt rev">
+        <div class="s3-num">03</div>
+        <div class="med" style="font-size:clamp(20px,2.5vw,28px);margin-bottom:12px">Делегирование — путь к росту</div>
+        <p class="body">Бизнес работает <strong>быстрее, стабильнее и эффективнее.</strong></p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 4 — ДЛЯ КОГО (ШЕСТЕРЁНКИ)
+═══════════════════════════════════════════ -->
+<section class="slide" id="s4">
+  <!-- GEAR SVG BACKGROUND -->
+  <svg class="bg" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="gb" cx="65%" cy="50%" r="60%">
+        <stop offset="0%" stop-color="#1a0e04"/>
+        <stop offset="100%" stop-color="#06060f"/>
+      </radialGradient>
+      <filter id="gearGlo"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <rect width="1400" height="900" fill="url(#gb)"/>
+    <!-- BIG GEAR center-right -->
+    <g transform="translate(950,450)">
+      <animateTransform attributeName="transform" type="rotate" from="0 950 450" to="360 950 450" dur="60s" repeatCount="indefinite"/>
+      <circle r="280" fill="#0f0802" stroke="#6a3e08" stroke-width="3"/>
+      <circle r="220" fill="none" stroke="#4a2c06" stroke-width="1.5"/>
+      <circle r="160" fill="none" stroke="#3a2006" stroke-width="1"/>
+      <circle r="80" fill="#080604" stroke="#8a5010" stroke-width="2"/>
+      <circle r="30" fill="#050402" stroke="#c8780a" stroke-width="2"/>
+      <!-- 16 teeth -->
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(22.5)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(45)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(67.5)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(90)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(112.5)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(135)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(157.5)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(180)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(202.5)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(225)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(247.5)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(270)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(292.5)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(315)"/>
+      <rect x="-14" y="-306" width="28" height="32" rx="5" fill="#7a4808" transform="rotate(337.5)"/>
+      <!-- spokes -->
+      <line x1="0" y1="-220" x2="0" y2="220" stroke="#3a2006" stroke-width="3"/>
+      <line x1="-220" y1="0" x2="220" y2="0" stroke="#3a2006" stroke-width="3"/>
+      <line x1="-155" y1="-155" x2="155" y2="155" stroke="#2e1a04" stroke-width="2"/>
+      <line x1="155" y1="-155" x2="-155" y2="155" stroke="#2e1a04" stroke-width="2"/>
+    </g>
+    <!-- MEDIUM GEAR upper-left area -->
+    <g transform="translate(420,250)">
+      <animateTransform attributeName="transform" type="rotate" from="0 420 250" to="-360 420 250" dur="35s" repeatCount="indefinite"/>
+      <circle r="160" fill="#0d0702" stroke="#5a3406" stroke-width="2"/>
+      <circle r="120" fill="none" stroke="#3a2005" stroke-width="1"/>
+      <circle r="50" fill="#060402" stroke="#8a5010" stroke-width="1.5"/>
+      <circle r="18" fill="#040302" stroke="#c8780a" stroke-width="1.5"/>
+      <!-- 12 teeth -->
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(0)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(30)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(60)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(90)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(120)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(150)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(180)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(210)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(240)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(270)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(300)"/>
+      <rect x="-9" y="-176" width="18" height="20" rx="4" fill="#6a3e08" transform="rotate(330)"/>
+      <line x1="0" y1="-120" x2="0" y2="120" stroke="#2e1a04" stroke-width="2"/>
+      <line x1="-120" y1="0" x2="120" y2="0" stroke="#2e1a04" stroke-width="2"/>
+    </g>
+    <!-- SMALL GEAR lower-left -->
+    <g transform="translate(280,650)">
+      <animateTransform attributeName="transform" type="rotate" from="0 280 650" to="360 280 650" dur="20s" repeatCount="indefinite"/>
+      <circle r="90" fill="#0a0601" stroke="#4a2c05" stroke-width="1.5"/>
+      <circle r="60" fill="none" stroke="#2e1a04" stroke-width="1"/>
+      <circle r="22" fill="#050302" stroke="#8a5010" stroke-width="1.2"/>
+      <rect x="-6" y="-100" width="12" height="14" rx="3" fill="#5a3406" transform="rotate(0)"/>
+      <rect x="-6" y="-100" width="12" height="14" rx="3" fill="#5a3406" transform="rotate(45)"/>
+      <rect x="-6" y="-100" width="12" height="14" rx="3" fill="#5a3406" transform="rotate(90)"/>
+      <rect x="-6" y="-100" width="12" height="14" rx="3" fill="#5a3406" transform="rotate(135)"/>
+      <rect x="-6" y="-100" width="12" height="14" rx="3" fill="#5a3406" transform="rotate(180)"/>
+      <rect x="-6" y="-100" width="12" height="14" rx="3" fill="#5a3406" transform="rotate(225)"/>
+      <rect x="-6" y="-100" width="12" height="14" rx="3" fill="#5a3406" transform="rotate(270)"/>
+      <rect x="-6" y="-100" width="12" height="14" rx="3" fill="#5a3406" transform="rotate(315)"/>
+    </g>
+    <!-- amber circuit lines -->
+    <line x1="580" y1="250" x2="670" y2="450" stroke="rgba(200,120,10,.35)" stroke-width="2"/>
+    <line x1="370" y1="250" x2="280" y2="560" stroke="rgba(200,120,10,.25)" stroke-width="1.5"/>
+    <line x1="680" y1="450" x2="670" y2="450" stroke="rgba(200,120,10,.35)" stroke-width="2"/>
+    <circle cx="580" cy="250" r="5" fill="rgba(200,120,10,.7)"/>
+    <circle cx="670" cy="450" r="5" fill="rgba(200,120,10,.65)"/>
+    <circle cx="280" cy="560" r="4" fill="rgba(200,120,10,.55)"/>
+    <!-- radial clock-face markings on big gear -->
+    <circle cx="950" cy="450" r="240" fill="none" stroke="rgba(200,120,10,.1)" stroke-width="1" stroke-dasharray="12 18"/>
+    <!-- ambient glow -->
+    <circle cx="950" cy="450" r="200" fill="rgba(200,120,10,.08)" filter="url(#gearGlo)"/>
+  </svg>
+  <!-- dark overlay -->
+  <div class="ov-dark"></div>
+  <!-- CONTENT -->
+  <div class="cnt s4-cnt">
+    <div class="rev">
+      <div class="label">Аудитория</div>
+      <h2 class="med" style="margin-bottom:28px">Для кого <span style="color:var(--bright)">это решение</span></h2>
+      <div class="pills" style="margin-bottom:36px">
+        <span class="pill">клиники</span>
+        <span class="pill">beauty-бизнес</span>
+        <span class="pill">онлайн-школы</span>
+        <span class="pill">сервисные компании</span>
+        <span class="pill">недвижимость</span>
+      </div>
+    </div>
+    <div class="rev" style="max-width:680px">
+      <h3 class="med" style="font-size:clamp(20px,2.5vw,32px);margin-bottom:12px">Где под каждую нишу создаётся <span style="color:var(--bright)">свой AI-сотрудник</span></h3>
+      <p class="body" style="margin-bottom:28px">это не шаблонный бот, а сотрудник, обученный <span style="color:var(--gold)">вашей логике бизнеса.</span></p>
+      <p class="body" style="margin-bottom:16px"><span style="color:var(--dim)">Он умеет:</span></p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px 28px">
+        <span style="font-size:14px;color:var(--dim)">вести диалог</span>
+        <span style="font-size:14px;color:var(--dim)">квалифицировать</span>
+        <span style="font-size:14px;color:var(--dim)">записывать</span>
+        <span style="font-size:14px;color:var(--dim)">продавать</span>
+        <span style="font-size:14px;color:var(--dim)">контролировать процессы</span>
+        <span style="font-size:14px;color:var(--dim)">обзванивать</span>
+        <span style="font-size:14px;color:var(--dim)">возвращать клиентов</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 5 — РЕЗУЛЬТАТЫ (СЕРВЕРНАЯ + 2 КЕЙСА)
+═══════════════════════════════════════════ -->
+<section class="slide" id="s5">
+  <div class="s5-inner cnt">
+    <!-- LEFT: content -->
+    <div class="s5-left">
+      <div class="rev">
+        <div class="label">Кейсы</div>
+        <h2 class="med" style="margin-bottom:28px">AI-сотрудник в действии:<br><span style="color:var(--bright)">реальные результаты</span></h2>
+      </div>
+      <div class="abox rev" style="margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <span style="font-size:13px;color:var(--amber);font-weight:700;letter-spacing:2px">— Клиника</span>
+        </div>
+        <p class="body" style="font-size:13px;margin-bottom:14px">Ежедневно поступает более 40 заявок. Раньше 1 из 4 обращений терялось, пациенты забывали про запись, администратор перерабатывал.</p>
+        <p style="font-size:13px;color:var(--dim);margin-bottom:6px">С AI-сотрудником:</p>
+        <p style="font-size:13px;color:var(--gold)">— +18% к новым записям</p>
+        <p style="font-size:13px;color:var(--gold)">— Пропущенных заявок почти нет</p>
+        <p style="font-size:13px;color:var(--gold)">— «Забытые» пациенты возвращаются автоматически</p>
+      </div>
+      <div class="abox rev">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <span style="font-size:13px;color:var(--amber);font-weight:700;letter-spacing:2px">— Beauty-бизнес</span>
+        </div>
+        <p class="body" style="font-size:13px;margin-bottom:14px">Запросы через соц сети идут круглосуточно. Часть клиентов «пропадала», соцсети почти не продавали.</p>
+        <p style="font-size:13px;color:var(--dim);margin-bottom:6px">После внедрения AI:</p>
+        <p style="font-size:13px;color:var(--gold)">— +15% новых клиентов за первый месяц</p>
+        <p style="font-size:13px;color:var(--gold)">— Снижение «забытых» в два раза</p>
+        <p style="font-size:13px;color:var(--gold)">— Соцсети стали каналом заявок</p>
+      </div>
+    </div>
+    <!-- RIGHT: server room SVG -->
+    <div class="s5-right">
+      <svg viewBox="0 0 700 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="srv" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#080814"/>
+            <stop offset="100%" stop-color="#0c0c1a"/>
+          </linearGradient>
+          <filter id="srvglo"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <rect width="700" height="900" fill="url(#srv)"/>
+        <!-- Server racks -->
+        <g>
+          <!-- Rack 1 -->
+          <rect x="60" y="50" width="180" height="820" rx="6" fill="#0a0a18" stroke="#1a1a30" stroke-width="2"/>
+          <!-- units in rack 1 -->
+          <rect x="70" y="60" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.25)" stroke-width="1"/>
+          <circle cx="78" cy="71" r="4" fill="#c8780a" opacity=".8"><animate attributeName="opacity" values=".8;.3;.8" dur="2s" repeatCount="indefinite"/></circle>
+          <circle cx="90" cy="71" r="4" fill="rgba(200,120,10,.4)"/>
+          <rect x="100" y="65" width="120" height="12" rx="2" fill="rgba(200,120,10,.08)"/>
+          <!-- code lines -->
+          <rect x="105" y="67" width="60" height="1.5" rx="1" fill="rgba(200,120,10,.35)"/>
+          <rect x="105" y="71" width="40" height="1.5" rx="1" fill="rgba(200,120,10,.25)"/>
+          <rect x="105" y="75" width="80" height="1.5" rx="1" fill="rgba(200,120,10,.2)"/>
+
+          <rect x="70" y="88" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <circle cx="78" cy="99" r="4" fill="rgba(100,200,100,.6)"><animate attributeName="opacity" values=".6;1;.6" dur="3s" repeatCount="indefinite"/></circle>
+          <rect x="100" y="93" width="120" height="12" rx="2" fill="rgba(200,120,10,.06)"/>
+          <rect x="105" y="95" width="70" height="1.5" rx="1" fill="rgba(200,120,10,.3)"/>
+          <rect x="105" y="99" width="50" height="1.5" rx="1" fill="rgba(200,120,10,.22)"/>
+          <rect x="105" y="103" width="90" height="1.5" rx="1" fill="rgba(200,120,10,.18)"/>
+
+          <rect x="70" y="116" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.25)" stroke-width="1"/>
+          <circle cx="78" cy="127" r="4" fill="#c8780a" opacity=".7"><animate attributeName="opacity" values=".7;.2;.7" dur="1.5s" repeatCount="indefinite"/></circle>
+          <rect x="100" y="121" width="120" height="12" rx="2" fill="rgba(200,120,10,.07)"/>
+          <rect x="105" y="123" width="55" height="1.5" rx="1" fill="rgba(200,120,10,.32)"/>
+          <rect x="105" y="127" width="85" height="1.5" rx="1" fill="rgba(200,120,10,.24)"/>
+          <rect x="105" y="131" width="35" height="1.5" rx="1" fill="rgba(200,120,10,.18)"/>
+
+          <!-- repeat pattern for more units -->
+          <rect x="70" y="144" width="160" height="22" rx="3" fill="#0c0c1e" stroke="rgba(200,120,10,.18)" stroke-width="1"/>
+          <circle cx="78" cy="155" r="4" fill="#c8780a" opacity=".5"/>
+          <rect x="100" y="149" width="120" height="12" rx="2" fill="rgba(200,120,10,.05)"/>
+          <rect x="105" y="151" width="65" height="1.5" rx="1" fill="rgba(200,120,10,.28)"/>
+          <rect x="105" y="155" width="45" height="1.5" rx="1" fill="rgba(200,120,10,.2)"/>
+
+          <rect x="70" y="172" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.22)" stroke-width="1"/>
+          <circle cx="78" cy="183" r="4" fill="rgba(100,200,100,.5)"/>
+          <rect x="100" y="177" width="120" height="12" rx="2" fill="rgba(200,120,10,.06)"/>
+          <rect x="105" y="179" width="75" height="1.5" rx="1" fill="rgba(200,120,10,.3)"/>
+          <rect x="105" y="183" width="50" height="1.5" rx="1" fill="rgba(200,120,10,.2)"/>
+
+          <!-- gap / section divider -->
+          <rect x="70" y="200" width="160" height="4" rx="2" fill="rgba(200,120,10,.1)"/>
+
+          <!-- more units, repeating -->
+          <rect x="70" y="210" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <circle cx="78" cy="221" r="4" fill="#c8780a" opacity=".8"><animate attributeName="opacity" values=".8;.4;.8" dur="2.5s" repeatCount="indefinite"/></circle>
+          <rect x="100" y="215" width="120" height="12" rx="2" fill="rgba(200,120,10,.07)"/>
+          <rect x="105" y="217" width="80" height="1.5" rx="1" fill="rgba(200,120,10,.32)"/>
+          <rect x="105" y="221" width="55" height="1.5" rx="1" fill="rgba(200,120,10,.24)"/>
+          <rect x="105" y="225" width="70" height="1.5" rx="1" fill="rgba(200,120,10,.18)"/>
+
+          <rect x="70" y="238" width="160" height="22" rx="3" fill="#0c0c1e" stroke="rgba(200,120,10,.18)" stroke-width="1"/>
+          <circle cx="78" cy="249" r="4" fill="rgba(200,120,10,.45)"/>
+          <rect x="105" y="243" width="60" height="1.5" rx="1" fill="rgba(200,120,10,.28)"/>
+          <rect x="105" y="247" width="90" height="1.5" rx="1" fill="rgba(200,120,10,.2)"/>
+          <rect x="105" y="251" width="40" height="1.5" rx="1" fill="rgba(200,120,10,.15)"/>
+
+          <!-- Big screen panel -->
+          <rect x="70" y="270" width="160" height="120" rx="4" fill="#09091a" stroke="rgba(200,120,10,.35)" stroke-width="1.5"/>
+          <!-- screen content (code lines) -->
+          <rect x="78" y="280" width="90" height="2" rx="1" fill="rgba(200,120,10,.45)"/>
+          <rect x="78" y="286" width="130" height="2" rx="1" fill="rgba(200,120,10,.3)"/>
+          <rect x="78" y="292" width="70" height="2" rx="1" fill="rgba(200,120,10,.4)"/>
+          <rect x="78" y="298" width="110" height="2" rx="1" fill="rgba(200,120,10,.25)"/>
+          <rect x="78" y="304" width="85" height="2" rx="1" fill="rgba(200,120,10,.35)"/>
+          <rect x="78" y="310" width="120" height="2" rx="1" fill="rgba(200,120,10,.22)"/>
+          <rect x="78" y="316" width="60" height="2" rx="1" fill="rgba(200,120,10,.38)"/>
+          <rect x="78" y="322" width="100" height="2" rx="1" fill="rgba(200,120,10,.28)"/>
+          <rect x="78" y="328" width="140" height="2" rx="1" fill="rgba(200,120,10,.2)"/>
+          <rect x="78" y="334" width="75" height="2" rx="1" fill="rgba(200,120,10,.32)"/>
+          <rect x="78" y="340" width="105" height="2" rx="1" fill="rgba(200,120,10,.25)"/>
+          <rect x="78" y="346" width="55" height="2" rx="1" fill="rgba(200,120,10,.35)"/>
+          <!-- cursor blink -->
+          <rect x="78" y="356" width="8" height="12" rx="1" fill="rgba(200,120,10,.8)">
+            <animate attributeName="opacity" values="0.8;0;0.8" dur="1s" repeatCount="indefinite"/>
+          </rect>
+
+          <!-- rack 1 continued -->
+          <rect x="70" y="400" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <circle cx="78" cy="411" r="4" fill="#c8780a" opacity=".7"/>
+          <rect x="70" y="428" width="160" height="22" rx="3" fill="#0c0c1e" stroke="rgba(200,120,10,.18)" stroke-width="1"/>
+          <circle cx="78" cy="439" r="4" fill="rgba(100,200,100,.4)"/>
+          <rect x="70" y="456" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <circle cx="78" cy="467" r="4" fill="rgba(200,120,10,.55)"/>
+          <rect x="70" y="484" width="160" height="22" rx="3" fill="#0c0c1e" stroke="rgba(200,120,10,.15)" stroke-width="1"/>
+          <circle cx="78" cy="495" r="4" fill="rgba(200,120,10,.4)"/>
+        </g>
+
+        <!-- Rack 2 (right, partially visible) -->
+        <g>
+          <rect x="280" y="50" width="180" height="820" rx="6" fill="#090916" stroke="#181828" stroke-width="2"/>
+          <rect x="290" y="60" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <circle cx="298" cy="71" r="4" fill="rgba(200,120,10,.6)"><animate attributeName="opacity" values=".6;.2;.6" dur="2.2s" repeatCount="indefinite"/></circle>
+          <rect x="310" y="65" width="120" height="12" rx="2" fill="rgba(200,120,10,.06)"/>
+          <rect x="315" y="67" width="70" height="1.5" rx="1" fill="rgba(200,120,10,.3)"/>
+          <rect x="315" y="71" width="45" height="1.5" rx="1" fill="rgba(200,120,10,.22)"/>
+          <rect x="315" y="75" width="85" height="1.5" rx="1" fill="rgba(200,120,10,.18)"/>
+
+          <rect x="290" y="88" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.22)" stroke-width="1"/>
+          <circle cx="298" cy="99" r="4" fill="rgba(100,200,100,.5)"/>
+          <rect x="315" y="93" width="75" height="1.5" rx="1" fill="rgba(200,120,10,.28)"/>
+          <rect x="315" y="97" width="50" height="1.5" rx="1" fill="rgba(200,120,10,.2)"/>
+          <rect x="315" y="101" width="95" height="1.5" rx="1" fill="rgba(200,120,10,.15)"/>
+
+          <!-- big panel rack 2 -->
+          <rect x="290" y="120" width="160" height="180" rx="4" fill="#08081a" stroke="rgba(200,120,10,.3)" stroke-width="1.5"/>
+          <!-- horizontal code lines -->
+          <rect x="298" y="130" width="130" height="2" rx="1" fill="rgba(200,120,10,.38)"/>
+          <rect x="298" y="136" width="100" height="2" rx="1" fill="rgba(200,120,10,.25)"/>
+          <rect x="298" y="142" width="120" height="2" rx="1" fill="rgba(200,120,10,.32)"/>
+          <rect x="298" y="148" width="80" height="2" rx="1" fill="rgba(200,120,10,.2)"/>
+          <rect x="298" y="154" width="115" height="2" rx="1" fill="rgba(200,120,10,.28)"/>
+          <rect x="298" y="160" width="60" height="2" rx="1" fill="rgba(200,120,10,.35)"/>
+          <rect x="298" y="166" width="130" height="2" rx="1" fill="rgba(200,120,10,.22)"/>
+          <rect x="298" y="172" width="90" height="2" rx="1" fill="rgba(200,120,10,.3)"/>
+          <rect x="298" y="178" width="110" height="2" rx="1" fill="rgba(200,120,10,.18)"/>
+          <rect x="298" y="184" width="70" height="2" rx="1" fill="rgba(200,120,10,.25)"/>
+          <rect x="298" y="190" width="125" height="2" rx="1" fill="rgba(200,120,10,.28)"/>
+          <rect x="298" y="196" width="85" height="2" rx="1" fill="rgba(200,120,10,.2)"/>
+          <!-- amber connection lines from rack to right side -->
+          <line x1="460" y1="200" x2="600" y2="180" stroke="rgba(200,120,10,.4)" stroke-width="1.5"/>
+          <line x1="460" y1="250" x2="600" y2="300" stroke="rgba(200,120,10,.3)" stroke-width="1.5"/>
+          <circle cx="460" cy="200" r="4" fill="rgba(200,120,10,.65)"/>
+          <circle cx="460" cy="250" r="4" fill="rgba(200,120,10,.55)"/>
+          <circle cx="600" cy="180" r="3" fill="rgba(200,120,10,.5)"/>
+          <circle cx="600" cy="300" r="3" fill="rgba(200,120,10,.45)"/>
+
+          <rect x="290" y="310" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <circle cx="298" cy="321" r="4" fill="#c8780a" opacity=".65"/>
+          <rect x="290" y="338" width="160" height="22" rx="3" fill="#0c0c1e" stroke="rgba(200,120,10,.18)" stroke-width="1"/>
+          <circle cx="298" cy="349" r="4" fill="rgba(200,120,10,.45)"/>
+          <rect x="290" y="366" width="160" height="22" rx="3" fill="#0e0e22" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+          <circle cx="298" cy="377" r="4" fill="rgba(100,200,100,.4)"/>
+        </g>
+        <!-- ambient glow on left -->
+        <rect x="0" y="0" width="120" height="900" fill="rgba(200,120,10,.04)" filter="url(#srvglo)"/>
+      </svg>
+      <div class="ov-l" style="background:linear-gradient(90deg,rgba(5,5,12,.8) 45%,rgba(5,5,12,.1) 100%)"></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 6 — ВЫГОДЫ (ЗОЛОТОЙ ТОРУС-БЕСКОНЕЧНОСТЬ)
+═══════════════════════════════════════════ -->
+<section class="slide" id="s6">
+  <!-- INFINITY TORUS BACKGROUND -->
+  <svg class="bg" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="tg1" cx="35%" cy="50%" r="45%">
+        <stop offset="0%" stop-color="#4a2800"/>
+        <stop offset="60%" stop-color="#1e0e00"/>
+        <stop offset="100%" stop-color="#07070f"/>
+      </radialGradient>
+      <radialGradient id="tg2" cx="65%" cy="50%" r="45%">
+        <stop offset="0%" stop-color="#3a2000"/>
+        <stop offset="60%" stop-color="#180c00"/>
+        <stop offset="100%" stop-color="#07070f"/>
+      </radialGradient>
+      <linearGradient id="torLeft" x1="0" y1="0.5" x2="1" y2="0.5">
+        <stop offset="0%" stop-color="#c8780a"/>
+        <stop offset="40%" stop-color="#f5a020"/>
+        <stop offset="70%" stop-color="#e8860a"/>
+        <stop offset="100%" stop-color="#7a4006"/>
+      </linearGradient>
+      <linearGradient id="torRight" x1="0" y1="0.5" x2="1" y2="0.5">
+        <stop offset="0%" stop-color="#7a4006"/>
+        <stop offset="30%" stop-color="#e8860a"/>
+        <stop offset="60%" stop-color="#f5a020"/>
+        <stop offset="100%" stop-color="#c8780a"/>
+      </linearGradient>
+      <linearGradient id="shineL" x1="0" y1="0" x2="0.5" y2="1">
+        <stop offset="0%" stop-color="rgba(255,200,80,.6)"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </linearGradient>
+      <linearGradient id="shineR" x1="0.5" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="rgba(255,180,50,.4)"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </linearGradient>
+      <filter id="tblur"><feGaussianBlur stdDeviation="8"/></filter>
+      <filter id="tglo"><feGaussianBlur stdDeviation="20"/></filter>
+      <filter id="spark"><feGaussianBlur stdDeviation="2"/></filter>
+    </defs>
+    <rect width="1400" height="900" fill="#07070f"/>
+    <rect x="0" y="0" width="700" height="900" fill="url(#tg1)"/>
+    <rect x="700" y="0" width="700" height="900" fill="url(#tg2)"/>
+
+    <!-- BIG GLOW blobs (two torus lobes) -->
+    <ellipse cx="430" cy="450" rx="300" ry="200" fill="rgba(160,80,0,.25)" filter="url(#tglo)"/>
+    <ellipse cx="970" cy="450" rx="300" ry="200" fill="rgba(140,60,0,.2)" filter="url(#tglo)"/>
+
+    <!-- LEFT TORUS LOBE (thick tube ring) -->
+    <!-- outer stroke = dark -->
+    <ellipse cx="430" cy="450" rx="240" ry="160" fill="none" stroke="#3a1e02" stroke-width="90"/>
+    <!-- inner glow -->
+    <ellipse cx="430" cy="450" rx="240" ry="160" fill="none" stroke="url(#torLeft)" stroke-width="72"/>
+    <!-- highlight -->
+    <ellipse cx="430" cy="420" rx="230" ry="148" fill="none" stroke="url(#shineL)" stroke-width="20" opacity="0.6"/>
+    <!-- inner shadow -->
+    <ellipse cx="430" cy="450" rx="175" ry="95" fill="#120800"/>
+
+    <!-- RIGHT TORUS LOBE -->
+    <ellipse cx="970" cy="450" rx="240" ry="160" fill="none" stroke="#3a1e02" stroke-width="90"/>
+    <ellipse cx="970" cy="450" rx="240" ry="160" fill="none" stroke="url(#torRight)" stroke-width="72"/>
+    <ellipse cx="970" cy="480" rx="230" ry="148" fill="none" stroke="url(#shineR)" stroke-width="20" opacity="0.55"/>
+    <ellipse cx="970" cy="450" rx="175" ry="95" fill="#0e0600"/>
+
+    <!-- CENTER crossing / particle burst -->
+    <ellipse cx="700" cy="450" rx="40" ry="70" fill="rgba(240,140,20,.6)" filter="url(#tblur)"/>
+    <ellipse cx="700" cy="450" rx="15" ry="30" fill="rgba(255,200,80,.9)"/>
+
+    <!-- sparks / particles emanating from center -->
+    <circle cx="700" cy="380" r="3" fill="#f5c842" filter="url(#spark)"><animate attributeName="cy" values="380;340;380" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="3s" repeatCount="indefinite"/></circle>
+    <circle cx="720" cy="370" r="2" fill="#e8a020" filter="url(#spark)"><animate attributeName="cy" values="370;320;370" dur="2.5s" repeatCount="indefinite"/><animate attributeName="cx" values="720;740;720" dur="2.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.5s" repeatCount="indefinite"/></circle>
+    <circle cx="680" cy="375" r="2.5" fill="#f5c842" filter="url(#spark)"><animate attributeName="cy" values="375;330;375" dur="2.8s" repeatCount="indefinite"/><animate attributeName="cx" values="680;655;680" dur="2.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.8s" repeatCount="indefinite"/></circle>
+    <circle cx="700" cy="520" r="3" fill="#f5c842" filter="url(#spark)"><animate attributeName="cy" values="520;560;520" dur="3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="3.2s" repeatCount="indefinite"/></circle>
+    <circle cx="730" cy="530" r="2" fill="#e8a020" filter="url(#spark)"><animate attributeName="cy" values="530;580;530" dur="2.6s" repeatCount="indefinite"/><animate attributeName="cx" values="730;760;730" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.6s" repeatCount="indefinite"/></circle>
+    <circle cx="660" cy="525" r="2" fill="#f5c842" filter="url(#spark)"><animate attributeName="cy" values="525;570;525" dur="2.9s" repeatCount="indefinite"/><animate attributeName="cx" values="660;625;660" dur="2.9s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.9s" repeatCount="indefinite"/></circle>
+    <!-- horizontal sparks -->
+    <circle cx="760" cy="450" r="2.5" fill="#f5c842" filter="url(#spark)"><animate attributeName="cx" values="760;820;760" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="640" cy="450" r="2.5" fill="#f5c842" filter="url(#spark)"><animate attributeName="cx" values="640;575;640" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.4s" repeatCount="indefinite"/></circle>
+    <!-- ambient circuit dots -->
+    <circle cx="250" cy="250" r="3" fill="rgba(200,120,10,.45)"/>
+    <circle cx="1150" cy="250" r="3" fill="rgba(200,120,10,.4)"/>
+    <circle cx="200" cy="650" r="2.5" fill="rgba(200,120,10,.35)"/>
+    <circle cx="1200" cy="650" r="2.5" fill="rgba(200,120,10,.35)"/>
+    <line x1="250" y1="250" x2="340" y2="310" stroke="rgba(200,120,10,.25)" stroke-width="1"/>
+    <line x1="1150" y1="250" x2="1060" y2="310" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+  </svg>
+  <!-- CONTENT -->
+  <div class="cnt s6-cnt">
+    <div class="abox rev" style="max-width:560px">
+      <div class="label" style="margin-bottom:10px">Выгоды, которые видны сразу</div>
+      <p class="body" style="margin-bottom:18px;font-size:16px">Экономия до <strong>60% времени</strong> на рутину</p>
+      <p class="body" style="margin-bottom:18px;font-size:16px"><strong>+10–20% новых заявок</strong></p>
+      <p class="body" style="font-size:16px">В <strong>2–3 раза меньше</strong> потерянных клиентов</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SLIDE 7 — CTA (ТУННЕЛЬ С ЛЮДЬМИ)
+═══════════════════════════════════════════ -->
+<section class="slide" id="s7">
+  <!-- TUNNEL BACKGROUND -->
+  <svg class="bg" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="tunGrad" cx="50%" cy="50%" r="60%">
+        <stop offset="0%" stop-color="#2a1600"/>
+        <stop offset="40%" stop-color="#0e0906"/>
+        <stop offset="100%" stop-color="#05040c"/>
+      </radialGradient>
+      <radialGradient id="tunGlow" cx="50%" cy="55%" r="35%">
+        <stop offset="0%" stop-color="rgba(200,120,10,.45)"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </radialGradient>
+      <filter id="motBlur"><feGaussianBlur stdDeviation="4 1"/></filter>
+      <filter id="siBlur"><feGaussianBlur stdDeviation="3"/></filter>
+      <filter id="glowFloor"><feGaussianBlur stdDeviation="12"/></filter>
+    </defs>
+    <rect width="1400" height="900" fill="url(#tunGrad)"/>
+    <!-- Tunnel circles (perspective) -->
+    <ellipse cx="700" cy="460" rx="650" ry="420" fill="none" stroke="rgba(30,15,5,.9)" stroke-width="160"/>
+    <ellipse cx="700" cy="460" rx="540" ry="340" fill="none" stroke="rgba(20,10,3,.8)" stroke-width="100"/>
+    <ellipse cx="700" cy="460" rx="430" ry="260" fill="none" stroke="rgba(15,8,2,.7)" stroke-width="80"/>
+    <ellipse cx="700" cy="460" rx="330" ry="190" fill="none" stroke="rgba(12,6,1,.6)" stroke-width="60"/>
+    <ellipse cx="700" cy="460" rx="240" ry="130" fill="none" stroke="rgba(10,5,1,.5)" stroke-width="40"/>
+    <ellipse cx="700" cy="460" rx="160" ry="80" fill="none" stroke="rgba(8,4,1,.5)" stroke-width="25"/>
+    <ellipse cx="700" cy="460" rx="90" ry="40" fill="none" stroke="rgba(5,3,1,.6)" stroke-width="15"/>
+    <!-- tunnel radial lines -->
+    <line x1="700" y1="460" x2="50" y2="40" stroke="rgba(200,120,10,.08)" stroke-width="1"/>
+    <line x1="700" y1="460" x2="370" y2="0" stroke="rgba(200,120,10,.07)" stroke-width="1"/>
+    <line x1="700" y1="460" x2="700" y2="0" stroke="rgba(200,120,10,.06)" stroke-width="1"/>
+    <line x1="700" y1="460" x2="1030" y2="0" stroke="rgba(200,120,10,.07)" stroke-width="1"/>
+    <line x1="700" y1="460" x2="1350" y2="40" stroke="rgba(200,120,10,.08)" stroke-width="1"/>
+    <line x1="700" y1="460" x2="0" y2="460" stroke="rgba(200,120,10,.06)" stroke-width="1"/>
+    <line x1="700" y1="460" x2="1400" y2="460" stroke="rgba(200,120,10,.06)" stroke-width="1"/>
+    <line x1="700" y1="460" x2="50" y2="880" stroke="rgba(200,120,10,.08)" stroke-width="1"/>
+    <line x1="700" y1="460" x2="370" y2="900" stroke="rgba(200,120,10,.07)" stroke-width="1"/>
+    <line x1="700" y1="460" x2="1030" y2="900" stroke="rgba(200,120,10,.07)" stroke-width="1"/>
+    <line x1="700" y1="460" x2="1350" y2="880" stroke="rgba(200,120,10,.08)" stroke-width="1"/>
+    <!-- tunnel vanishing glow -->
+    <rect width="1400" height="900" fill="url(#tunGlow)"/>
+    <!-- Floor glow (amber) -->
+    <ellipse cx="700" cy="820" rx="500" ry="40" fill="rgba(200,120,10,.2)" filter="url(#glowFloor)"/>
+    <!-- floor light lines -->
+    <line x1="700" y1="820" x2="0" y2="900" stroke="rgba(200,120,10,.15)" stroke-width="2"/>
+    <line x1="700" y1="820" x2="1400" y2="900" stroke="rgba(200,120,10,.15)" stroke-width="2"/>
+    <line x1="700" y1="820" x2="200" y2="900" stroke="rgba(200,120,10,.08)" stroke-width="1"/>
+    <line x1="700" y1="820" x2="1200" y2="900" stroke="rgba(200,120,10,.08)" stroke-width="1"/>
+    <!-- SILHOUETTES (people walking/running) -->
+    <!-- Person 1 - center front, backlit amber -->
+    <g filter="url(#siBlur)" opacity="0.75">
+      <ellipse cx="700" cy="650" rx="22" ry="42" fill="rgba(200,120,10,.4)"/>
+      <ellipse cx="700" cy="615" rx="14" ry="18" fill="rgba(200,120,10,.5)"/>
+      <!-- legs motion blur -->
+      <rect x="688" y="670" width="11" height="40" rx="4" fill="rgba(150,80,5,.6)" transform="rotate(-10 700 670)"/>
+      <rect x="701" y="670" width="11" height="40" rx="4" fill="rgba(150,80,5,.6)" transform="rotate(15 700 670)"/>
+    </g>
+    <!-- Person 2 left -->
+    <g filter="url(#siBlur)" opacity="0.6" transform="translate(-120,50)">
+      <ellipse cx="700" cy="660" rx="18" ry="36" fill="rgba(180,100,5,.35)"/>
+      <ellipse cx="700" cy="630" rx="12" ry="15" fill="rgba(180,100,5,.4)"/>
+      <rect x="690" y="678" width="9" height="34" rx="4" fill="rgba(130,70,3,.5)" transform="rotate(-8 700 678)"/>
+      <rect x="701" y="678" width="9" height="34" rx="4" fill="rgba(130,70,3,.5)" transform="rotate(12 700 678)"/>
+    </g>
+    <!-- Person 3 right -->
+    <g filter="url(#siBlur)" opacity="0.55" transform="translate(130,60)">
+      <ellipse cx="700" cy="665" rx="18" ry="36" fill="rgba(170,90,5,.3)"/>
+      <ellipse cx="700" cy="634" rx="12" ry="15" fill="rgba(170,90,5,.38)"/>
+      <rect x="690" y="682" width="9" height="32" rx="4" fill="rgba(120,65,3,.45)" transform="rotate(10 700 682)"/>
+      <rect x="701" y="682" width="9" height="32" rx="4" fill="rgba(120,65,3,.45)" transform="rotate(-7 700 682)"/>
+    </g>
+    <!-- more distant silhouettes (smaller) -->
+    <g filter="url(#siBlur)" opacity="0.45" transform="translate(-260,120)">
+      <ellipse cx="700" cy="590" rx="11" ry="22" fill="rgba(160,80,5,.3)"/>
+      <ellipse cx="700" cy="573" rx="8" ry="11" fill="rgba(160,80,5,.35)"/>
+    </g>
+    <g filter="url(#siBlur)" opacity="0.4" transform="translate(240,130)">
+      <ellipse cx="700" cy="595" rx="11" ry="22" fill="rgba(150,75,5,.28)"/>
+      <ellipse cx="700" cy="578" rx="8" ry="11" fill="rgba(150,75,5,.32)"/>
+    </g>
+    <g filter="url(#siBlur)" opacity="0.35" transform="translate(60,180)">
+      <ellipse cx="700" cy="555" rx="9" ry="18" fill="rgba(140,70,5,.25)"/>
+      <ellipse cx="700" cy="540" rx="6" ry="9" fill="rgba(140,70,5,.3)"/>
+    </g>
+    <!-- circuit lines (right side panel) -->
+    <line x1="1050" y1="200" x2="1200" y2="200" stroke="rgba(200,120,10,.35)" stroke-width="1.5"/>
+    <line x1="1200" y1="200" x2="1200" y2="350" stroke="rgba(200,120,10,.3)" stroke-width="1.5"/>
+    <line x1="1200" y1="350" x2="1300" y2="350" stroke="rgba(200,120,10,.25)" stroke-width="1.5"/>
+    <circle cx="1050" cy="200" r="4" fill="rgba(200,120,10,.6)"/>
+    <circle cx="1200" cy="200" r="4" fill="rgba(200,120,10,.55)"/>
+    <circle cx="1200" cy="350" r="4" fill="rgba(200,120,10,.5)"/>
+    <circle cx="1300" cy="350" r="4" fill="rgba(200,120,10,.45)"/>
+    <line x1="1100" y1="500" x2="1350" y2="500" stroke="rgba(200,120,10,.25)" stroke-width="1"/>
+    <line x1="1350" y1="500" x2="1350" y2="650" stroke="rgba(200,120,10,.2)" stroke-width="1"/>
+    <!-- motion blur particles from people -->
+    <circle cx="700" cy="800" r="3" fill="rgba(200,120,10,.5)"><animate attributeName="cx" values="700;680;720;700" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0.8;0.5" dur="2s" repeatCount="indefinite"/></circle>
+    <circle cx="580" cy="820" r="2" fill="rgba(200,120,10,.4)"><animate attributeName="cx" values="580;560;580" dur="2.5s" repeatCount="indefinite"/></circle>
+    <circle cx="820" cy="815" r="2" fill="rgba(200,120,10,.4)"><animate attributeName="cx" values="820;840;820" dur="2.3s" repeatCount="indefinite"/></circle>
+  </svg>
+  <!-- CONTENT -->
+  <div class="cnt s7-cnt">
+    <div class="abox rev" style="max-width:600px">
+      <div class="label" style="margin-bottom:14px">Внедрить проще, чем кажется</div>
+      <p class="body" style="margin-bottom:8px">Анализируем задачи</p>
+      <p class="body" style="margin-bottom:8px">Обучаем AI-сотрудника</p>
+      <p class="body" style="margin-bottom:24px">Запускаем — первые результаты через <strong>7–14 дней</strong></p>
+      <p class="body" style="margin-bottom:4px"><strong>Готовы к масштабу?</strong></p>
+      <p class="body" style="margin-bottom:32px;color:var(--dim)">Ваш AI-сотрудник ждёт новых задач — протестируйте на практике.</p>
+      <a href="https://t.me/vorobei3165" class="btn" target="_blank" rel="noopener" style="margin-bottom:20px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.17 13.667l-2.956-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.974.892z"/></svg>
+        Написать в Telegram
+      </a>
+      <div>
+        <a href="https://t.me/vorobei3165" style="display:block;font-size:14px;color:var(--gold);text-decoration:none;margin-bottom:6px">@vorobei3165</a>
+        <a href="tel:+79257812880" style="font-size:14px;color:var(--dim);text-decoration:none">+7 925 781-28-80</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const io = new IntersectionObserver(e => {
+  e.forEach(x => { if(x.isIntersecting) x.target.classList.add('on') });
+}, { threshold: 0.1 });
+document.querySelectorAll('.rev').forEach((el,i) => {
+  el.style.transitionDelay = (i % 4 * 0.12) + 's';
+  io.observe(el);
+});
+</script>
+</body>
+</html>

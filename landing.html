@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Делегируй — AI-агент для вашего бизнеса</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #07070f;
+    --amber: #c8780a;
+    --amber-light: #e8a020;
+    --amber-bright: #f5b830;
+    --white: #ffffff;
+    --white-dim: rgba(255,255,255,0.75);
+    --white-faint: rgba(255,255,255,0.12);
+    --border: rgba(200,120,10,0.4);
+    --border-strong: rgba(200,120,10,0.7);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-top-left {
+    background: linear-gradient(135deg, #0a0a18 0%, #12121f 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+  }
+
+  .hero-top-left::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 50%, rgba(200,120,10,0.15) 0%, transparent 60%),
+      linear-gradient(45deg, #08080f 0%, #0d0d1a 100%);
+  }
+
+  .hero-city {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    opacity: 0.85;
+  }
+
+  .hero-top-right {
+    background: linear-gradient(135deg, #0e0e1c 0%, #16161e 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+  }
+
+  .hero-top-right::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(200,120,10,0.1) 0%, transparent 60%);
+  }
+
+  .hero-building {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-bottom-left {
+    background: linear-gradient(135deg, #0a0a14 0%, #0e0e18 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    border-right: 1px solid var(--border);
+  }
+
+  .hero-bottom-left::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 40% 60%, rgba(200,120,10,0.08) 0%, transparent 60%);
+  }
+
+  .hero-robot {
+    position: relative;
+    z-index: 1;
+    width: 160px;
+    height: 160px;
+    animation: robotFloat 4s ease-in-out infinite;
+  }
+
+  @keyframes robotFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .hero-bottom-right {
+    padding: 48px 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #07070f;
+    position: relative;
+  }
+
+  .hero-bottom-right::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 20%, rgba(200,120,10,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--amber-light);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+
+  .hero-title {
+    font-size: clamp(52px, 7vw, 88px);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 20px;
+    letter-spacing: -2px;
+  }
+
+  .hero-title span { color: var(--amber-bright); }
+
+  .hero-subtitle {
+    font-size: 15px;
+    color: var(--white-dim);
+    margin-bottom: 32px;
+    max-width: 360px;
+    line-height: 1.7;
+  }
+
+  .hero-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 24px;
+    border-top: 1px solid var(--white-faint);
+  }
+
+  .hero-author-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--amber), var(--amber-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: #07070f;
+    flex-shrink: 0;
+  }
+
+  .hero-author-name { font-size: 14px; font-weight: 600; color: var(--white); }
+  .hero-author-handle { font-size: 12px; color: var(--amber-light); }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--amber);
+    color: #07070f;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    padding: 14px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    animation: ctaPulse 2.5s ease-in-out infinite;
+    align-self: flex-start;
+    margin-bottom: 32px;
+  }
+
+  .hero-cta:hover { background: var(--amber-bright); transform: translateY(-2px); }
+
+  @keyframes ctaPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(200,120,10,0.5); }
+    50% { box-shadow: 0 0 0 12px rgba(200,120,10,0); }
+  }
+
+  /* ─── SECTION BASE ─── */
+  section { padding: 100px 0; position: relative; overflow: hidden; }
+
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 40px; }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--amber-light);
+    border: 1px solid var(--border);
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+
+  .section-title {
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+
+  .section-title em { color: var(--amber-bright); font-style: normal; }
+
+  /* ─── SLIDE 2: СЕКУНДА ─── */
+  .sec-second {
+    background: #08080f;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sec-second-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    min-height: 480px;
+  }
+
+  .sec-second-left {
+    padding: 80px 60px 80px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid var(--border);
+  }
+
+  .sec-second-headline {
+    font-size: clamp(26px, 3.5vw, 42px);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 28px;
+    letter-spacing: -0.5px;
+  }
+
+  .sec-second-headline em { color: var(--amber-bright); font-style: normal; }
+
+  .sec-second-body {
+    font-size: 15px;
+    color: var(--white-dim);
+    line-height: 1.8;
+    max-width: 440px;
+  }
+
+  .sec-second-body strong { color: var(--white); }
+
+  .sec-second-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 0 60px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .speed-lines { position: absolute; inset: 0; overflow: hidden; }
+
+  .speed-line {
+    position: absolute;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(200,120,10,0.6), transparent);
+    animation: speedLine 2s linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes speedLine {
+    0% { opacity: 0; transform: translateX(-100%); }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(100%); }
+  }
+
+  .city-visual { position: relative; z-index: 1; text-align: center; }
+
+  .city-stat {
+    font-size: 72px;
+    font-weight: 900;
+    color: var(--amber-bright);
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(245,184,48,0.5);
+  }
+
+  .city-stat-label {
+    font-size: 13px;
+    color: var(--white-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* ─── SLIDE 3: ПОЧЕМУ ─── */
+  .sec-why { background: #07070f; }
+  .sec-why-header { margin-bottom: 60px; }
+
+  .why-rows { display: flex; flex-direction: column; gap: 0; }
+
+  .why-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 0;
+    border-top: 1px solid var(--border);
+    padding: 40px 0;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .why-row.visible { opacity: 1; transform: translateY(0); }
+  .why-row:last-child { border-bottom: 1px solid var(--border); }
+
+  .why-row-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 40px;
+  }
+
+  .why-icon-box {
+    width: 88px;
+    height: 88px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: rgba(200,120,10,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .why-row-text {
+    padding-left: 40px;
+    border-left: 1px solid var(--border);
+  }
+
+  .why-num {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--amber);
+    font-weight: 600;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .why-title { font-size: clamp(18px, 2vw, 24px); font-weight: 700; color: var(--white); margin-bottom: 10px; }
+  .why-body { font-size: 14px; color: var(--white-dim); line-height: 1.7; max-width: 580px; }
+
+  /* ─── SLIDE 4: ДЛЯ КОГО ─── */
+  .sec-who { background: #08080f; position: relative; overflow: hidden; }
+
+  .circuit-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .circuit-bg svg { position: absolute; opacity: 0.07; }
+
+  .sec-who-header { position: relative; z-index: 1; text-align: center; margin-bottom: 48px; }
+
+  .pill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .pill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--white);
+    font-weight: 500;
+    background: rgba(200,120,10,0.08);
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .pill-tag:hover { background: rgba(200,120,10,0.18); border-color: var(--amber-light); }
+  .pill-tag-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber-bright); flex-shrink: 0; }
+
+  .who-abilities {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .ability-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.02);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .ability-item.visible { opacity: 1; transform: translateY(0); }
+
+  .ability-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(200,120,10,0.15);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ability-text { font-size: 14px; color: var(--white-dim); line-height: 1.6; }
+  .ability-text strong { display: block; color: var(--white); font-size: 15px; margin-bottom: 4px; }
+
+  /* ─── SLIDE 5: РЕЗУЛЬТАТЫ ─── */
+  .sec-results { background: #07070f; border-top: 1px solid var(--border); }
+
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; }
+
+  .result-card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    background: rgba(200,120,10,0.04);
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.2s, background 0.2s;
+  }
+
+  .result-card.visible { opacity: 1; transform: translateY(0); }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  }
+
+  .result-card:hover { border-color: var(--border-strong); background: rgba(200,120,10,0.08); }
+
+  .result-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--amber-light);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  .result-metric {
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--amber-bright);
+    line-height: 1;
+    margin-bottom: 8px;
+    text-shadow: 0 0 30px rgba(245,184,48,0.3);
+  }
+
+  .result-metric-label { font-size: 14px; color: var(--white-dim); margin-bottom: 24px; }
+
+  .result-details { border-top: 1px solid var(--border); padding-top: 20px; }
+
+  .result-detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--white-dim);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  .result-detail-item::before { content: '›'; color: var(--amber); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* ─── SLIDE 6: ВЫГОДЫ ─── */
+  .sec-benefits {
+    position: relative;
+    overflow: hidden;
+    background: #07070f;
+    border-top: 1px solid var(--border);
+    padding: 100px 0;
+  }
+
+  .energy-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+  .energy-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid;
+    animation: energyExpand 6s ease-in-out infinite;
+    opacity: 0;
+  }
+
+  @keyframes energyExpand {
+    0% { opacity: 0; transform: scale(0.3); }
+    30% { opacity: 0.3; }
+    70% { opacity: 0.15; }
+    100% { opacity: 0; transform: scale(1.8); }
+  }
+
+  .benefits-box {
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 56px;
+    background: rgba(10,8,6,0.85);
+    backdrop-filter: blur(8px);
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .benefits-header { text-align: center; margin-bottom: 52px; }
+
+  .benefits-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+
+  .benefit-metric {
+    text-align: center;
+    padding: 0 32px;
+    border-right: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .benefit-metric.visible { opacity: 1; transform: translateY(0); }
+  .benefit-metric:last-child { border-right: none; }
+
+  .benefit-num {
+    font-size: 52px;
+    font-weight: 900;
+    color: var(--amber-bright);
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(245,184,48,0.4);
+    margin-bottom: 12px;
+  }
+
+  .benefit-label { font-size: 14px; color: var(--white-dim); line-height: 1.6; }
+
+  /* ─── CTA ─── */
+  .sec-cta {
+    padding: 100px 0;
+    text-align: center;
+    background: linear-gradient(180deg, #07070f 0%, #0a0a14 100%);
+    border-top: 1px solid var(--border);
+  }
+
+  .cta-title { font-size: clamp(32px, 5vw, 58px); font-weight: 800; color: var(--white); margin-bottom: 20px; letter-spacing: -1px; }
+  .cta-title em { color: var(--amber-bright); font-style: normal; }
+  .cta-subtitle { font-size: 16px; color: var(--white-dim); margin-bottom: 48px; max-width: 480px; margin-left: auto; margin-right: auto; }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--amber);
+    color: #07070f;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    padding: 18px 40px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    animation: ctaPulse 2.5s ease-in-out infinite;
+    margin-bottom: 40px;
+  }
+
+  .cta-btn:hover { background: var(--amber-bright); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(200,120,10,0.4); }
+
+  .cta-contacts { display: flex; align-items: center; justify-content: center; gap: 32px; flex-wrap: wrap; }
+
+  .cta-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--white-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .cta-contact-item:hover { color: var(--amber-light); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 32px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #05050c;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-name { font-size: 14px; font-weight: 700; color: var(--amber-light); }
+  .footer-copy { font-size: 12px; color: rgba(255,255,255,0.3); }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .hero { grid-template-rows: auto auto; min-height: auto; }
+    .hero-top { grid-template-columns: 1fr; }
+    .hero-top-right { display: none; }
+    .hero-bottom { grid-template-columns: 1fr; }
+    .hero-bottom-left { display: none; }
+    .hero-bottom-right { padding: 40px 24px; }
+    .hero-title { font-size: 52px; }
+
+    .sec-second-inner { grid-template-columns: 1fr; }
+    .sec-second-left { padding: 48px 0; border-right: none; }
+    .sec-second-right { padding: 0 0 48px; }
+
+    .why-row { grid-template-columns: 1fr; }
+    .why-row-visual { justify-content: flex-start; padding: 0 0 16px; }
+    .why-row-text { border-left: none; border-top: 1px solid var(--border); padding: 16px 0 0; }
+
+    .who-abilities { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
+
+    .benefits-metrics { grid-template-columns: 1fr; }
+    .benefit-metric { border-right: none; border-bottom: 1px solid var(--border); padding: 24px 0; }
+    .benefit-metric:last-child { border-bottom: none; }
+    .benefits-box { padding: 36px 24px; }
+
+    .container { padding: 0 20px; }
+    section { padding: 64px 0; }
+    footer { flex-direction: column; text-align: center; padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-top">
+    <div class="hero-top-left">
+      <svg class="hero-city" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cityGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c8780a" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#07070f" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="ambGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="50%" stop-color="#c8780a" stop-opacity="0.7"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+        </defs>
+        <rect x="20" y="140" width="30" height="140" fill="#12121f"/>
+        <rect x="60" y="100" width="40" height="180" fill="#0e0e1c"/>
+        <rect x="110" y="60" width="50" height="220" fill="#141422"/>
+        <rect x="170" y="90" width="35" height="190" fill="#0f0f1c"/>
+        <rect x="215" y="40" width="55" height="240" fill="#131320"/>
+        <rect x="280" y="80" width="40" height="200" fill="#0e0e1a"/>
+        <rect x="330" y="120" width="30" height="160" fill="#111118"/>
+        <rect x="370" y="60" width="45" height="220" fill="#141420"/>
+        <rect x="425" y="100" width="35" height="180" fill="#0f0f1c"/>
+        <rect x="470" y="70" width="50" height="210" fill="#131322"/>
+        <rect x="530" y="110" width="40" height="170" fill="#0e0e1a"/>
+        <rect x="115" y="80" width="8" height="5" fill="rgba(200,120,10,0.7)" rx="1"/>
+        <rect x="128" y="80" width="8" height="5" fill="rgba(200,120,10,0.4)" rx="1"/>
+        <rect x="115" y="95" width="8" height="5" fill="rgba(200,120,10,0.6)" rx="1"/>
+        <rect x="222" y="60" width="8" height="5" fill="rgba(200,120,10,0.8)" rx="1"/>
+        <rect x="235" y="60" width="8" height="5" fill="rgba(200,120,10,0.3)" rx="1"/>
+        <rect x="222" y="75" width="8" height="5" fill="rgba(200,120,10,0.5)" rx="1"/>
+        <rect x="375" y="80" width="8" height="5" fill="rgba(200,120,10,0.6)" rx="1"/>
+        <rect x="388" y="80" width="8" height="5" fill="rgba(200,120,10,0.4)" rx="1"/>
+        <rect x="477" y="90" width="8" height="5" fill="rgba(200,120,10,0.5)" rx="1"/>
+        <rect x="490" y="90" width="8" height="5" fill="rgba(200,120,10,0.8)" rx="1"/>
+        <!-- Drone -->
+        <g transform="translate(290,30)">
+          <rect x="-16" y="-4" width="32" height="8" rx="4" fill="#c8780a"/>
+          <rect x="-4" y="-12" width="8" height="24" rx="3" fill="#c8780a"/>
+          <ellipse cx="-20" cy="-8" rx="12" ry="3" fill="none" stroke="rgba(200,120,10,0.5)" stroke-width="1.5">
+            <animateTransform attributeName="transform" type="rotate" from="0 -20 -8" to="360 -20 -8" dur="0.3s" repeatCount="indefinite"/>
+          </ellipse>
+          <ellipse cx="20" cy="-8" rx="12" ry="3" fill="none" stroke="rgba(200,120,10,0.5)" stroke-width="1.5">
+            <animateTransform attributeName="transform" type="rotate" from="0 20 -8" to="-360 20 -8" dur="0.3s" repeatCount="indefinite"/>
+          </ellipse>
+          <circle cx="0" cy="0" r="3" fill="#f5b830"/>
+        </g>
+        <ellipse cx="290" cy="50" rx="40" ry="6" fill="rgba(200,120,10,0.15)"/>
+        <rect x="0" y="200" width="600" height="80" fill="url(#cityGrad)"/>
+        <rect x="0" y="198" width="600" height="1" fill="url(#ambGrad)"/>
+      </svg>
+    </div>
+    <div class="hero-top-right">
+      <svg class="hero-building" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="buildGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1a1a2e"/>
+            <stop offset="100%" stop-color="#0e0e1c"/>
+          </linearGradient>
+        </defs>
+        <rect x="150" y="20" width="300" height="260" fill="url(#buildGrad)" rx="2"/>
+        <rect x="160" y="30" width="58" height="40" fill="rgba(200,120,10,0.08)" rx="1"/>
+        <rect x="160" y="78" width="58" height="40" fill="rgba(200,120,10,0.04)" rx="1"/>
+        <rect x="160" y="126" width="58" height="40" fill="rgba(200,120,10,0.10)" rx="1"/>
+        <rect x="160" y="174" width="58" height="40" fill="rgba(200,120,10,0.05)" rx="1"/>
+        <rect x="160" y="222" width="58" height="40" fill="rgba(200,120,10,0.03)" rx="1"/>
+        <rect x="226" y="30" width="58" height="40" fill="rgba(200,120,10,0.05)" rx="1"/>
+        <rect x="226" y="78" width="58" height="40" fill="rgba(200,120,10,0.12)" rx="1"/>
+        <rect x="226" y="126" width="58" height="40" fill="rgba(200,120,10,0.06)" rx="1"/>
+        <rect x="226" y="174" width="58" height="40" fill="rgba(200,120,10,0.09)" rx="1"/>
+        <rect x="226" y="222" width="58" height="40" fill="rgba(200,120,10,0.04)" rx="1"/>
+        <rect x="292" y="30" width="58" height="40" fill="rgba(200,120,10,0.09)" rx="1"/>
+        <rect x="292" y="78" width="58" height="40" fill="rgba(200,120,10,0.04)" rx="1"/>
+        <rect x="292" y="126" width="58" height="40" fill="rgba(200,120,10,0.08)" rx="1"/>
+        <rect x="292" y="174" width="58" height="40" fill="rgba(200,120,10,0.11)" rx="1"/>
+        <rect x="292" y="222" width="58" height="40" fill="rgba(200,120,10,0.06)" rx="1"/>
+        <rect x="358" y="30" width="82" height="40" fill="rgba(200,120,10,0.06)" rx="1"/>
+        <rect x="358" y="78" width="82" height="40" fill="rgba(200,120,10,0.10)" rx="1"/>
+        <rect x="358" y="126" width="82" height="40" fill="rgba(200,120,10,0.04)" rx="1"/>
+        <rect x="358" y="174" width="82" height="40" fill="rgba(200,120,10,0.07)" rx="1"/>
+        <rect x="358" y="222" width="82" height="40" fill="rgba(200,120,10,0.09)" rx="1"/>
+        <rect x="150" y="20" width="2" height="260" fill="rgba(200,120,10,0.3)"/>
+        <rect x="448" y="20" width="2" height="260" fill="rgba(200,120,10,0.15)"/>
+        <rect x="150" y="20" width="300" height="2" fill="rgba(200,120,10,0.5)"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-bottom">
+    <div class="hero-bottom-left">
+      <svg class="hero-robot" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="robotGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(200,120,10,0.3)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+          <linearGradient id="robotBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e1e30"/>
+            <stop offset="100%" stop-color="#141422"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="80" cy="80" rx="70" ry="70" fill="url(#robotGlow)" opacity="0.5"/>
+        <rect x="45" y="75" width="70" height="60" rx="10" fill="url(#robotBody)" stroke="rgba(200,120,10,0.4)" stroke-width="1.5"/>
+        <rect x="50" y="30" width="60" height="48" rx="12" fill="url(#robotBody)" stroke="rgba(200,120,10,0.5)" stroke-width="1.5"/>
+        <circle cx="66" cy="52" r="8" fill="#07070f"/>
+        <circle cx="94" cy="52" r="8" fill="#07070f"/>
+        <circle cx="66" cy="52" r="5" fill="#c8780a"><animate attributeName="opacity" values="1;0.4;1" dur="3s" repeatCount="indefinite"/></circle>
+        <circle cx="94" cy="52" r="5" fill="#c8780a"><animate attributeName="opacity" values="0.4;1;0.4" dur="3s" repeatCount="indefinite"/></circle>
+        <circle cx="68" cy="50" r="2" fill="white" opacity="0.6"/>
+        <circle cx="96" cy="50" r="2" fill="white" opacity="0.6"/>
+        <rect x="62" y="66" width="36" height="2" rx="1" fill="rgba(200,120,10,0.4)"/>
+        <rect x="62" y="70" width="36" height="2" rx="1" fill="rgba(200,120,10,0.3)"/>
+        <line x1="80" y1="30" x2="80" y2="16" stroke="rgba(200,120,10,0.6)" stroke-width="2"/>
+        <circle cx="80" cy="12" r="5" fill="#c8780a">
+          <animate attributeName="r" values="5;7;5" dur="1.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="1;0.5;1" dur="1.5s" repeatCount="indefinite"/>
+        </circle>
+        <rect x="58" y="85" width="44" height="24" rx="4" fill="rgba(200,120,10,0.08)" stroke="rgba(200,120,10,0.3)" stroke-width="1"/>
+        <rect x="62" y="90" width="6" height="14" rx="2" fill="rgba(200,120,10,0.5)"/>
+        <rect x="72" y="93" width="6" height="11" rx="2" fill="rgba(200,120,10,0.3)"/>
+        <rect x="82" y="88" width="6" height="16" rx="2" fill="rgba(200,120,10,0.6)"/>
+        <rect x="92" y="91" width="6" height="13" rx="2" fill="rgba(200,120,10,0.4)"/>
+        <rect x="15" y="80" width="28" height="14" rx="7" fill="url(#robotBody)" stroke="rgba(200,120,10,0.3)" stroke-width="1.5"/>
+        <rect x="117" y="80" width="28" height="14" rx="7" fill="url(#robotBody)" stroke="rgba(200,120,10,0.3)" stroke-width="1.5"/>
+        <rect x="55" y="133" width="18" height="22" rx="5" fill="url(#robotBody)" stroke="rgba(200,120,10,0.3)" stroke-width="1.5"/>
+        <rect x="87" y="133" width="18" height="22" rx="5" fill="url(#robotBody)" stroke="rgba(200,120,10,0.3)" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="hero-bottom-right">
+      <div class="hero-label">AI-автоматизация для бизнеса</div>
+      <h1 class="hero-title">Делегируй<span>.</span></h1>
+      <p class="hero-subtitle">Ваш бизнес работает 24/7 — даже когда вы спите.<br>AI-агент отвечает мгновенно, не устаёт и не теряет клиентов.</p>
+      <a href="#cta" class="hero-cta">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Хочу AI-агента
+      </a>
+      <div class="hero-author">
+        <div class="hero-author-avatar">ЛВ</div>
+        <div>
+          <div class="hero-author-name">Лариса Воробей</div>
+          <div class="hero-author-handle">@vorobei3165 · +7 925 781-28-80</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- СЕКУНДА -->
+<section class="sec-second">
+  <div class="container">
+    <div class="sec-second-inner">
+      <div class="sec-second-left">
+        <div class="section-tag">Проблема</div>
+        <h2 class="sec-second-headline">Секунда промедления —<br><em>потерянный клиент</em></h2>
+        <p class="sec-second-body">
+          <strong>73% клиентов уходят к конкуренту</strong>, если не получают ответ в течение первых 5 минут после обращения.<br><br>
+          Люди ждут мгновенной реакции — в любое время суток, в любой день недели. Ваш менеджер не может быть онлайн всегда.<br><br>
+          <strong>AI-агент — может.</strong>
+        </p>
+      </div>
+      <div class="sec-second-right">
+        <div class="speed-lines" aria-hidden="true">
+          <div class="speed-line" style="top:15%;width:80%;animation-delay:0s;animation-duration:1.8s;"></div>
+          <div class="speed-line" style="top:28%;width:60%;animation-delay:0.4s;animation-duration:2.2s;"></div>
+          <div class="speed-line" style="top:42%;width:90%;animation-delay:0.8s;animation-duration:1.6s;"></div>
+          <div class="speed-line" style="top:57%;width:70%;animation-delay:1.2s;animation-duration:2.0s;"></div>
+          <div class="speed-line" style="top:70%;width:55%;animation-delay:0.2s;animation-duration:1.9s;"></div>
+          <div class="speed-line" style="top:83%;width:75%;animation-delay:0.6s;animation-duration:2.1s;"></div>
+        </div>
+        <div class="city-visual">
+          <div class="city-stat">5 мин</div>
+          <div class="city-stat-label">— максимум ожидания клиента</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ПОЧЕМУ -->
+<section class="sec-why">
+  <div class="container">
+    <div class="sec-why-header reveal">
+      <div class="section-tag">Причины</div>
+      <h2 class="section-title">Почему это <em>действительно важно?</em></h2>
+    </div>
+    <div class="why-rows">
+      <div class="why-row">
+        <div class="why-row-visual">
+          <div class="why-icon-box">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <path d="M10 6h20M10 34h20M12 6c0 10 4 8 8 14-4 6-8 4-8 14M28 6c0 10-4 8-8 14 4 6 8 4 8 14" stroke="#c8780a" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M14 10h12M14 30h12" stroke="rgba(200,120,10,0.4)" stroke-width="1.5"/>
+              <circle cx="20" cy="20" r="2" fill="#f5b830" opacity="0.8"/>
+            </svg>
+          </div>
+        </div>
+        <div class="why-row-text">
+          <div class="why-num">01</div>
+          <div class="why-title">Время — единственный невосполнимый ресурс</div>
+          <div class="why-body">Каждый час без ответа — это конкретные деньги, уходящие к конкурентам. Ручная обработка заявок замедляет рост и отнимает энергию вашей команды у задач, которые реально требуют человека.</div>
+        </div>
+      </div>
+      <div class="why-row">
+        <div class="why-row-visual">
+          <div class="why-icon-box">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <rect x="8" y="10" width="18" height="14" rx="3" stroke="#c8780a" stroke-width="1.5"/>
+              <circle cx="13" cy="17" r="2.5" fill="#c8780a" opacity="0.6"/>
+              <circle cx="21" cy="17" r="2.5" fill="#c8780a" opacity="0.6"/>
+              <line x1="14" y1="21" x2="22" y2="21" stroke="rgba(200,120,10,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="13" y1="24" x2="13" y2="30" stroke="rgba(200,120,10,0.5)" stroke-width="1.5"/>
+              <path d="M26 16l6-6M30 10l2-2 2 2-2 2zM26 16l-1 3 3-1z" stroke="#f5b830" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="why-row-text">
+          <div class="why-num">02</div>
+          <div class="why-title">AI не устаёт, не болеет и не уходит в отпуск</div>
+          <div class="why-body">Текучесть кадров, больничные, эмоциональное выгорание — всё это реальные риски для бизнеса. AI-агент обрабатывает сотни обращений одновременно, сохраняя стабильное качество каждого ответа в 3 часа ночи так же, как в 10 утра.</div>
+        </div>
+      </div>
+      <div class="why-row">
+        <div class="why-row-visual">
+          <div class="why-icon-box">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <rect x="6" y="28" width="28" height="4" rx="2" fill="rgba(200,120,10,0.3)" stroke="#c8780a" stroke-width="1.2"/>
+              <rect x="12" y="22" width="6" height="6" rx="1" fill="rgba(200,120,10,0.2)" stroke="#c8780a" stroke-width="1.2"/>
+              <rect x="22" y="22" width="6" height="6" rx="1" fill="rgba(200,120,10,0.2)" stroke="#c8780a" stroke-width="1.2"/>
+              <rect x="14" y="14" width="12" height="8" rx="2" fill="rgba(200,120,10,0.15)" stroke="#c8780a" stroke-width="1.2"/>
+              <circle cx="20" cy="10" r="4" fill="none" stroke="#f5b830" stroke-width="1.5"/>
+              <line x1="20" y1="6" x2="20" y2="4" stroke="#f5b830" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="why-row-text">
+          <div class="why-num">03</div>
+          <div class="why-title">Данные и аналитика — ваше стратегическое преимущество</div>
+          <div class="why-body">AI фиксирует каждое обращение, отслеживает паттерны клиентского поведения и даёт вам точные данные для принятия решений. Вы видите, что работает, и масштабируете только это.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ДЛЯ КОГО -->
+<section class="sec-who">
+  <div class="circuit-bg" aria-hidden="true">
+    <svg width="100%" height="100%" viewBox="0 0 1200 600" style="left:0;top:0;" preserveAspectRatio="xMidYMid slice">
+      <g transform="translate(900,300)">
+        <circle cx="0" cy="0" r="200" fill="none" stroke="#c8780a" stroke-width="2">
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="80s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="0" cy="0" r="160" fill="none" stroke="#c8780a" stroke-width="0.5"/>
+        <circle cx="0" cy="0" r="120" fill="none" stroke="#c8780a" stroke-width="1"/>
+        <g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="80s" repeatCount="indefinite"/>
+          <rect x="-8" y="-212" width="16" height="24" rx="3" fill="none" stroke="#c8780a" stroke-width="1.5"/>
+          <rect x="-8" y="188" width="16" height="24" rx="3" fill="none" stroke="#c8780a" stroke-width="1.5"/>
+          <rect x="188" y="-8" width="24" height="16" rx="3" fill="none" stroke="#c8780a" stroke-width="1.5"/>
+          <rect x="-212" y="-8" width="24" height="16" rx="3" fill="none" stroke="#c8780a" stroke-width="1.5"/>
+        </g>
+      </g>
+      <line x1="0" y1="300" x2="700" y2="300" stroke="#c8780a" stroke-width="0.5"/>
+      <line x1="200" y1="0" x2="200" y2="600" stroke="#c8780a" stroke-width="0.5"/>
+      <circle cx="200" cy="300" r="4" fill="#c8780a"/>
+      <circle cx="400" cy="300" r="3" fill="rgba(200,120,10,0.6)"/>
+      <line x1="400" y1="300" x2="400" y2="150" stroke="#c8780a" stroke-width="0.5"/>
+      <circle cx="400" cy="150" r="3" fill="rgba(200,120,10,0.6)"/>
+      <line x1="400" y1="150" x2="550" y2="150" stroke="#c8780a" stroke-width="0.5"/>
+      <circle cx="550" cy="150" r="4" fill="#c8780a"/>
+      <g transform="translate(150,450)">
+        <circle cx="0" cy="0" r="60" fill="none" stroke="#c8780a" stroke-width="1">
+          <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="40s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="0" cy="0" r="30" fill="none" stroke="#c8780a" stroke-width="0.5"/>
+      </g>
+    </svg>
+  </div>
+  <div class="container">
+    <div class="sec-who-header">
+      <div class="section-tag">Аудитория</div>
+      <h2 class="section-title">Для кого <em>это решение</em></h2>
+    </div>
+    <div class="pill-tags">
+      <div class="pill-tag"><span class="pill-tag-dot"></span>Клиники и медцентры</div>
+      <div class="pill-tag"><span class="pill-tag-dot"></span>Beauty-бизнес</div>
+      <div class="pill-tag"><span class="pill-tag-dot"></span>Онлайн-школы</div>
+      <div class="pill-tag"><span class="pill-tag-dot"></span>E-commerce</div>
+      <div class="pill-tag"><span class="pill-tag-dot"></span>Юридические услуги</div>
+      <div class="pill-tag"><span class="pill-tag-dot"></span>Фитнес и спорт</div>
+      <div class="pill-tag"><span class="pill-tag-dot"></span>Недвижимость</div>
+      <div class="pill-tag"><span class="pill-tag-dot"></span>Любой сервисный бизнес</div>
+    </div>
+    <div class="who-abilities">
+      <div class="ability-item">
+        <div class="ability-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8780a" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+        <div class="ability-text"><strong>Отвечает мгновенно, 24/7</strong>Ни один входящий запрос не остаётся без ответа — ни ночью, ни в выходные</div>
+      </div>
+      <div class="ability-item">
+        <div class="ability-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8780a" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="ability-text"><strong>Квалифицирует и сегментирует</strong>Разбирается, кто перед ним, и ведёт каждого по персональному сценарию</div>
+      </div>
+      <div class="ability-item">
+        <div class="ability-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8780a" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="ability-text"><strong>Записывает и напоминает</strong>Берёт на себя всю логистику записи: подтверждения, переносы, напоминания</div>
+      </div>
+      <div class="ability-item">
+        <div class="ability-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8780a" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div class="ability-text"><strong>Собирает аналитику</strong>Каждое взаимодействие — данные. Вы видите конверсию, частые вопросы, узкие места</div>
+      </div>
+      <div class="ability-item">
+        <div class="ability-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8780a" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="ability-text"><strong>Работает в ваших каналах</strong>Telegram, WhatsApp, Instagram — там, где уже находятся ваши клиенты</div>
+      </div>
+      <div class="ability-item">
+        <div class="ability-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8780a" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="ability-text"><strong>Масштабируется мгновенно</strong>Рост потока обращений в 10× не требует найма — агент справляется сам</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- РЕЗУЛЬТАТЫ -->
+<section class="sec-results">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Кейсы</div>
+      <h2 class="section-title">AI-сотрудник в действии:<br><em>реальные результаты</em></h2>
+    </div>
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="result-tag">Клиника</div>
+        <div class="result-metric">+18%</div>
+        <div class="result-metric-label">записей на приём за 60 дней</div>
+        <div class="result-details">
+          <div class="result-detail-item">AI-агент перехватывал все ночные и выходные обращения, которые раньше просто терялись</div>
+          <div class="result-detail-item">Автоматические напоминания снизили количество неявок на 34%</div>
+          <div class="result-detail-item">Администраторы освободили 3 часа в день для работы с уже записанными пациентами</div>
+          <div class="result-detail-item">Внедрение заняло 5 рабочих дней без остановки клиники</div>
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="result-tag">Beauty-бизнес</div>
+        <div class="result-metric">+15%</div>
+        <div class="result-metric-label">новых клиентов за первый месяц</div>
+        <div class="result-details">
+          <div class="result-detail-item">Мгновенные ответы в Instagram Direct и Telegram превратили просматривающих в записавшихся</div>
+          <div class="result-detail-item">Персонализированные рекомендации услуг увеличили средний чек на 22%</div>
+          <div class="result-detail-item">Владелец перестал сам вести переписку — вернул себе 2+ часа ежедневно</div>
+          <div class="result-detail-item">Повторные записи выросли благодаря автоматическим follow-up сообщениям</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ВЫГОДЫ -->
+<section class="sec-benefits">
+  <div class="energy-bg" aria-hidden="true">
+    <div class="energy-ring" style="width:300px;height:300px;left:calc(50% - 150px);top:calc(50% - 150px);border-color:rgba(200,120,10,0.4);animation-delay:0s;animation-duration:5s;"></div>
+    <div class="energy-ring" style="width:500px;height:500px;left:calc(50% - 250px);top:calc(50% - 250px);border-color:rgba(200,120,10,0.25);animation-delay:1.5s;animation-duration:5s;"></div>
+    <div class="energy-ring" style="width:700px;height:700px;left:calc(50% - 350px);top:calc(50% - 350px);border-color:rgba(200,120,10,0.15);animation-delay:3s;animation-duration:5s;"></div>
+    <div class="energy-ring" style="width:900px;height:900px;left:calc(50% - 450px);top:calc(50% - 450px);border-color:rgba(200,120,10,0.08);animation-delay:4.5s;animation-duration:5s;"></div>
+    <svg style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0.06;" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice">
+      <path d="M600,250 C500,150 350,150 300,250 C250,350 400,350 600,250 C800,150 950,150 900,250 C850,350 700,350 600,250Z" fill="none" stroke="#f5b830" stroke-width="3"/>
+      <path d="M600,250 C520,180 400,180 360,250 C320,320 440,320 600,250 C760,180 880,180 840,250 C800,320 680,320 600,250Z" fill="none" stroke="#c8780a" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="container">
+    <div class="benefits-box">
+      <div class="benefits-header reveal">
+        <div class="section-tag">Результат</div>
+        <h2 class="section-title">Выгоды, которые<br><em>видны сразу</em></h2>
+      </div>
+      <div class="benefits-metrics">
+        <div class="benefit-metric">
+          <div class="benefit-num">60%</div>
+          <div class="benefit-label">экономия времени<br>команды на рутинных задачах</div>
+        </div>
+        <div class="benefit-metric">
+          <div class="benefit-num">+10–20%</div>
+          <div class="benefit-label">рост входящих заявок<br>и конверсии в запись</div>
+        </div>
+        <div class="benefit-metric">
+          <div class="benefit-num">в 2–3×</div>
+          <div class="benefit-label">меньше потерянных<br>клиентов и пропущенных обращений</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="sec-cta" id="cta">
+  <div class="container">
+    <div class="reveal">
+      <h2 class="cta-title">Готовы делегировать<br><em>рутину AI?</em></h2>
+      <p class="cta-subtitle">Запустим вашего AI-агента за 5 рабочих дней. Первая консультация — бесплатно.</p>
+      <a href="https://t.me/vorobei3165" class="cta-btn" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.17 13.667l-2.956-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.974.892z"/></svg>
+        Написать в Telegram
+      </a>
+      <div class="cta-contacts">
+        <a href="https://t.me/vorobei3165" class="cta-contact-item" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="rgba(200,120,10,0.8)"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.17 13.667l-2.956-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.974.892z"/></svg>
+          @vorobei3165
+        </a>
+        <a href="tel:+79257812880" class="cta-contact-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(200,120,10,0.8)" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.09 6.09l.91-.91a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          +7 925 781-28-80
+        </a>
+        <span class="cta-contact-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(200,120,10,0.8)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Ответ в течение часа
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-name">Лариса Воробей · AI-автоматизация</div>
+  <div class="footer-copy">© 2025 · @vorobei3165 · +7 925 781-28-80</div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal, .why-row, .ability-item, .result-card, .benefit-metric').forEach(el => observer.observe(el));
+
+  document.querySelectorAll('.why-row').forEach((row, i) => { row.style.transitionDelay = (i * 0.15) + 's'; });
+  document.querySelectorAll('.ability-item').forEach((item, i) => { item.style.transitionDelay = (i * 0.1) + 's'; });
+  document.querySelectorAll('.benefit-metric').forEach((m, i) => { m.style.transitionDelay = (i * 0.2) + 's'; });
+  document.querySelectorAll('.result-card').forEach((c, i) => { c.style.transitionDelay = (i * 0.15) + 's'; });
+</script>
+</body>
+</html>
